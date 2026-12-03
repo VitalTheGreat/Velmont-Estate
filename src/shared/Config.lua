@@ -521,6 +521,19 @@ Config.Dialogue = {
 	Width = 560, -- the client's panel
 }
 
+-- Saving player records (SaveService). OFF until the owner approves: while Enabled is false no
+-- DataStore is read or written and records last for the visit only.
+Config.Save = {
+	Enabled = false,
+	StoreName = "VelmontRecords",
+	KeyPrefix = "player_",
+	AutosaveSeconds = 120, -- also refreshes the session lock; keep well under LockStaleSeconds
+	LockStaleSeconds = 600, -- a lock this old is an abandoned server's
+	Retries = 4,
+	BackoffSeconds = 1, -- doubled after each failed try
+	CloseWaitSeconds = 25, -- how long shutdown waits for the last saves
+}
+
 -- Waypoint graph (PathingService and NavGraph).
 Config.Pathing = {
 	LinkRadius = 60, -- waypoints within this distance and in clear sight of each other are linked
@@ -612,6 +625,7 @@ Config.Chassis = {
 -- double. Adding a stand is a row here plus a ShootingStand part.
 Config.Range = {
 	RequiredRank = "Guest",
+	KeepRounds = 50, -- rounds kept in each player's record; the oldest go first
 	Sequence = {
 		{ { "High" }, { "Low" }, { "High", "Low" }, { "High" } },
 		{ { "High" }, { "Low" }, { "High", "Low" }, { "Low" } },

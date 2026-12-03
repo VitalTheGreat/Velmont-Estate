@@ -8,8 +8,8 @@
 -- stands on the current stand and calls (the SkeetPull request); after a short random delay the
 -- presentation's houses throw through DiscService, and the presentation is scored once each of
 -- its clays has broken or come down. Walking off, dying or leaving ends the round unrecorded.
--- A finished round is published as RangeRoundFinished for records to pick up, and kept for the
--- visit so the study ledger can show it (the RangeRecord request).
+-- A finished round is published as RangeRoundFinished and kept in the player's record (Profiles,
+-- which SaveService stores) so the study ledger can show it (the RangeRecord request).
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -21,6 +21,7 @@ local Bus = require(Shared:WaitForChild("Bus"))
 local Clock = require(Shared:WaitForChild("Clock"))
 local Config = require(Shared:WaitForChild("Config"))
 local Net = require(Shared:WaitForChild("Net"))
+local Profiles = require(Shared:WaitForChild("Profiles"))
 local RangeState = require(Shared:WaitForChild("RangeState"))
 local Tags = require(Shared:WaitForChild("Tags"))
 
@@ -39,7 +40,6 @@ local presentations = {} -- [id] = { round, expected, order, results, resolved }
 local clayPresentation = {} -- [clayId] = presentation id
 local nextPresentationId = 0
 local lastResult -- { name, score, card, abandoned } shown on the board between rounds
-local records = {} -- [userId] = { rounds = { { hits, shot, day, hour } }, best, out } for this visit
 
 local function housesUsed()
 	local used, list = {}, {}
@@ -247,12 +247,15 @@ local function endRound(completed)
 	end
 	Bus.publish(Bus.Topics.RangeRoundChanged, player, false)
 	if completed then
-		local record = records[player.UserId] or { rounds = {}, best = 0, out = shot }
-		records[player.UserId] = record
-		table.insert(record.rounds, { hits = hits, shot = shot, day = Clock.day() or 0, hour = Clock.hours() or 0 })
-		if hits >= record.best then
-			record.best, record.out = hits, shot
+		local range = Profiles.get(player).Range
+		table.insert(range.Rounds, { hits = hits, shot = shot, day = Clock.day() or 0, hour = Clock.hours() or 0 })
+		while #range.Rounds > settings.KeepRounds do
+			table.remove(range.Rounds, 1)
 		end
+		if hits >= range.Best then
+			range.Best, range.Out = hits, shot
+		end
+		Profiles.touch(player)
 		print(LOG, string.format("%s shot %d of %d", player.Name, hits, shot))
 		Bus.publish(Bus.Topics.RangeRoundFinished, player, hits, finished.card)
 	else
@@ -528,7 +531,8 @@ end
 function SkeetService.start()
 	Net.listen("SkeetPull", onPull)
 	Net.handle("RangeRecord", function(player)
-		return records[player.UserId] or { rounds = {}, best = 0, out = 0 }
+		local range = Profiles.get(player).Range
+		return { rounds = range.Rounds, best = range.Best, out = range.Out }
 	end)
 	Bus.subscribe(Bus.Topics.InteractionValidated, onInteraction)
 	Bus.subscribe(Bus.Topics.ClayLaunched, function(clayId, presentationId)

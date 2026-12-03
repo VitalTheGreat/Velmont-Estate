@@ -87,6 +87,20 @@ Everything below depends on this. Built first, end to end, before any feature.
 | Guest | Invited in session | Public rooms, grounds, clay range |
 | Visitor | Anyone else, if opened | Front drive and gardens only |
 
+**As built (Slice 6: saving)**
+
+- Each player's record lives in `src/shared/Profiles.lua` (server-side, in memory): `Dialogue`
+  (what each member of staff remembers) and `Range` (rounds and best). Services change it there
+  and call `Profiles.touch`; they never touch a DataStore.
+- `SaveService` is the only DataStore code. It uses one key per player (`player_<UserId>` in
+  `VelmontRecords`), `UpdateAsync` with four tries and doubling backoff, and a session lock
+  (JobId plus time, refreshed by the two-minute autosave, stale after ten minutes). A record
+  locked by another server is loaded read-only and never overwritten. Records are upgraded
+  through `Profiles.upgrade` (bump `Profiles.Version` with any change to the default). Saves run
+  on leaving and on shutdown.
+- **Off until the owner approves:** `Config.Save.Enabled = false`. While off, nothing is read or
+  written and records last for the visit. Turning it on changes nothing else.
+
 ### 5.2 Realism layer
 
 Built second, because it changes how every later system feels and is cheap to
@@ -348,8 +362,9 @@ post at the range and recorded to the owner's record via `SaveService`.
   is the only mark on screen; the lead indicator stays off (`Config.Shotgun.LeadIndicator`).
 - Round flow follows `Config.Range.Sequence`. Walking more than `AbandonDistance` from the stand
   for `AbandonSeconds`, dying or leaving ends the round unrecorded. A finished round is
-  published as `RangeRoundFinished(player, hits, card)`; nothing stores it yet (`SaveService`
-  writes wait for the owner's approval).
+  published as `RangeRoundFinished(player, hits, card)` and kept in the player's record
+  (`Profiles.Range`, the last `KeepRounds` rounds and the best), which `SaveService` stores once
+  its writes are approved.
 - **Laying out the range:** keep every stand at least ~20 studs from the clays' flight lines. A
   clay passing 10 studs from the gun sweeps ~7° in one frame, wider than the whole pattern, and
   becomes a matter of network luck rather than skill (seen in testing).
