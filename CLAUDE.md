@@ -16,6 +16,17 @@ so the following are forbidden and will fail CI:
 Use `while true do ... task.wait() end` loops, `task.spawn`/`task.wait` over
 `spawn`/`wait`, and `:GetService()` for every service reference.
 
+## Design
+
+`docs/design.md` is the authoritative system map — zones, services, staff
+roster, build slices, and the four locked-in decisions (R15 rig,
+constraint-based vehicles, private-by-default access, 2048-stud grounds).
+Read it before adding a system, and update it when a decision changes.
+
+Non-negotiables from it: server authority on every state change, one clock
+(`TimeService`), tag-driven instances via `CollectionService` with one service
+per tag, and no scripts parented to individual parts.
+
 ## Structure
 
 - `src/<Service>/...` mirrors the Roblox instance tree; folders become `Folder`s
