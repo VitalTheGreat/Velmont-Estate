@@ -430,6 +430,18 @@ Config.StaffAppearance = {
 		SkinColor = Color3.fromRGB(204, 152, 118),
 		Description = { Shirt = 0, Pants = 0, HeightScale = 0.98, WidthScale = 1.02 },
 	},
+	Housekeeper = {
+		SkinColor = Color3.fromRGB(240, 210, 186),
+		Description = { Shirt = 0, Pants = 0, HeightScale = 0.96, WidthScale = 0.92 },
+	},
+	Cook = {
+		SkinColor = Color3.fromRGB(226, 182, 150),
+		Description = { Shirt = 0, Pants = 0, HeightScale = 0.94, WidthScale = 1.05 },
+	},
+	Gatekeeper = {
+		SkinColor = Color3.fromRGB(196, 146, 112),
+		Description = { Shirt = 0, Pants = 0, HeightScale = 1, WidthScale = 1 },
+	},
 }
 
 -- Staff animations (NPCAnimator), one per StaffState. The default R15 idle, walk and wave are
@@ -444,6 +456,9 @@ Config.StaffAnimations = {
 		Greet = { Id = "rbxassetid://507770239", Priority = "Action", Looped = false },
 		Tend = { Id = "", Priority = "Action", Looped = true }, -- TODO(animations): kneeling, weeding
 		Mow = { Id = "", Priority = "Action", Looped = true }, -- TODO(animations): pushing a mower
+		Dust = { Id = "", Priority = "Action", Looped = true }, -- TODO(animations): dusting
+		Sweep = { Id = "", Priority = "Action", Looped = true }, -- TODO(animations): sweeping
+		Cook = { Id = "", Priority = "Action", Looped = true }, -- TODO(animations): at the range, stirring
 	},
 }
 

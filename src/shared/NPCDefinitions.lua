@@ -38,6 +38,51 @@ NPCDefinitions.Staff = {
 		},
 		Default = { Task = "Idle", Place = "Cottage" },
 	},
+	{
+		Id = "Housekeeper",
+		Name = "Mrs Hale",
+		Title = "Housekeeper",
+		Home = "EastWing",
+		Appearance = "Housekeeper",
+		WalkSpeed = 7,
+		Schedule = {
+			-- Rooms in rotation through the day.
+			{ From = 8, To = 10, Task = "Tend", Place = "EntranceHall", State = "Dust" },
+			{ From = 10, To = 12, Task = "Tend", Place = "EastWing", State = "Dust" },
+			{ From = 14, To = 15.5, Task = "Tend", Place = "ButlerPantry", State = "Dust" },
+			{ From = 15.5, To = 17, Task = "Tend", Place = "EntranceHall", State = "Sweep" },
+		},
+		Default = { Task = "Idle", Place = "EastWing" },
+	},
+	{
+		Id = "Cook",
+		Name = "Mrs Briggs",
+		Title = "Cook",
+		Home = "Kitchen",
+		Appearance = "Cook",
+		WalkSpeed = 6.5,
+		Schedule = {
+			-- Breakfast, luncheon and dinner; otherwise about the kitchen.
+			{ From = 6.5, To = 8, Task = "Tend", Place = "Kitchen", State = "Cook" },
+			{ From = 11.5, To = 13, Task = "Tend", Place = "Kitchen", State = "Cook" },
+			{ From = 17.5, To = 19.5, Task = "Tend", Place = "Kitchen", State = "Cook" },
+		},
+		Default = { Task = "Idle", Place = "Kitchen" },
+	},
+	{
+		Id = "Gatekeeper",
+		Name = "Mr Dunne",
+		Title = "Gatekeeper",
+		Home = "Gatehouse",
+		Appearance = "Gatekeeper",
+		WalkSpeed = 7,
+		Schedule = {
+			-- At the gate by day, receiving whoever comes up the drive.
+			{ From = 7, To = 21, Task = "Greet", Place = "MainGate" },
+		},
+		Default = { Task = "Idle", Place = "Gatehouse" },
+	},
+	-- The Stablehand waits for stables on the grounds (design.md 9, question 2).
 }
 
 return NPCDefinitions

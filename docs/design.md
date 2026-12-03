@@ -203,6 +203,23 @@ parented to each character.
   anchored and slid along its route at walking pace; nearer, it is a server-owned Humanoid.
 - Staff open doors by `DoorId` through `DoorService` (the dusk gate), never by touching parts.
 
+**As built (Slice 6: the household)**
+
+- Five staff are on the roster: the butler, housekeeper (Mrs Hale, rooms in rotation 08:00–17:00),
+  cook (Mrs Briggs, at the range 06:30, 11:30 and 17:30), groundskeeper and gatekeeper (Mr Dunne, at
+  the gate 07:00–21:00). The stablehand waits until there are stables (question 2).
+- `studio/SetupHousehold.lua` lays out `Workspace.Household`: nine places (`EntranceHall`,
+  `ButlerPantry`, `Kitchen`, `EastWing`, `Lawn`, `Parterre`, `Cottage`, `Gatehouse`, `MainGate`)
+  and chains of plain waypoints along the routes `PathfindingService` finds between them. A corner
+  waypoint is nudged until it sees both neighbours, and the script checks that the graph connects
+  the way `NavGraph` will link it. Run again after moving furniture.
+- Not yet placed: the west wing and sunken bar (behind doors not yet tagged `EstateDoor`), the
+  gardens below the east terrace and the clay range (no walkable way down). The `Kitchen` and
+  `ButlerPantry` places are rooms of the east wing chosen for now, not the rooms' real names;
+  rename the `Place` attributes once the owner says which rooms they are.
+- `Dust`, `Sweep` and `Cook` are `StaffState`s of the `Tend` task. Their animations are
+  TODO(animations) and fall back to idle.
+
 ### 5.5 Vehicles
 
 | Script | Path | Responsibility |
