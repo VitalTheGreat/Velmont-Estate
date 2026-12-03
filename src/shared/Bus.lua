@@ -16,6 +16,10 @@ Bus.Topics = {
 	StaffTaskStarted = "StaffTaskStarted",
 	-- (staffId) -- a staff member arrived at the end of a path.
 	StaffArrived = "StaffArrived",
+	-- (staffId, entry) -- the schedule moved a staff member to a new entry (see StaffState).
+	StaffAssignmentChanged = "StaffAssignmentChanged",
+	-- (doorId, isOpen, staffId) -- staff asked for a door to be opened or closed.
+	DoorCommand = "DoorCommand",
 	-- (seasonName) -- the season changed.
 	SeasonChanged = "SeasonChanged",
 	-- (hearth, isLit) -- a hearth was lit or burned out.

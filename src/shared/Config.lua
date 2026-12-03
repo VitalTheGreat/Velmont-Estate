@@ -369,4 +369,79 @@ Config.Footsteps = {
 	},
 }
 
+-- Staff (design.md 5.4). One driver steps every NPC round-robin; NPCs far from every player move
+-- along the graph without physics and keep their routines all the same.
+Config.NPC = {
+	MaxStaff = 8,
+	StepHz = 10, -- per NPC
+	ScheduleSeconds = 1, -- design.md 6.4: schedule evaluation at 1Hz
+	WalkSpeed = 8, -- unhurried; a definition may override
+	PhysicsRadius = 220, -- studs to the nearest player before an NPC is physically simulated
+	ArriveRadius = 1.5, -- studs, flat distance that counts as reaching a route point
+	StuckSeconds = 4, -- no progress for this long and the NPC steps over to its next point
+	StuckProgress = 0.5,
+	TurnSpeed = math.rad(220), -- radians/s when turning to face something
+	SpawnRetrySeconds = 2,
+	CharacterBuildRetrySeconds = 10,
+	RespawnSeconds = 5,
+	FellBelowMargin = 50, -- studs above FallenPartsDestroyHeight that counts as fallen
+	FloorProbeUp = 1.5, -- studs above a route point the floor is searched from (one stair's rise)
+	FloorProbeDepth = 4, -- studs below it
+	FolderName = "EstateStaff",
+	DisabledStates = {
+		Enum.HumanoidStateType.Climbing,
+		Enum.HumanoidStateType.Swimming,
+		Enum.HumanoidStateType.Jumping,
+		Enum.HumanoidStateType.FallingDown,
+		Enum.HumanoidStateType.Ragdoll,
+		Enum.HumanoidStateType.Flying,
+		Enum.HumanoidStateType.PlatformStanding,
+	},
+	-- Greet task
+	GreetRadius = 16,
+	GreetSeconds = 3,
+	GreetCooldownSeconds = 300, -- real seconds before the same person is greeted again
+	-- Tend task: a pause at each waypoint of the place, in real seconds
+	TendPauseMin = 6,
+	TendPauseMax = 14,
+}
+
+-- Waypoint graph (PathingService and NavGraph).
+Config.Pathing = {
+	LinkRadius = 60, -- waypoints within this distance and in clear sight of each other are linked
+	LinkProbeHeight = 3, -- studs above the floor the sight line runs at
+	StartCandidates = 8, -- nearest waypoints tried when joining the graph
+	RebuildYieldEvery = 200, -- sight tests between yields while the graph rebuilds
+	ReportDelaySeconds = 1, -- quiet time after waypoints change before the graph is rebuilt and logged
+	OffGraphAgent = { AgentRadius = 2, AgentHeight = 5.5, AgentCanJump = false },
+}
+
+-- Staff appearance, keyed by NPCDefinitions Appearance (or Id). Description fields are
+-- HumanoidDescription properties; asset IDs left at 0 are TODO(assets): pick licensed clothing.
+Config.StaffAppearance = {
+	Butler = {
+		SkinColor = Color3.fromRGB(234, 198, 168),
+		Description = { Shirt = 0, Pants = 0, HeightScale = 1.02, WidthScale = 0.95 },
+	},
+	Groundskeeper = {
+		SkinColor = Color3.fromRGB(204, 152, 118),
+		Description = { Shirt = 0, Pants = 0, HeightScale = 0.98, WidthScale = 1.02 },
+	},
+}
+
+-- Staff animations (NPCAnimator), one per StaffState. The default R15 idle, walk and wave are
+-- Roblox's own and usable anywhere. An empty Id falls back to idle -- TODO(animations).
+Config.StaffAnimations = {
+	FadeSeconds = 0.3,
+	WalkReferenceSpeed = 16, -- the walk animation's natural speed in studs/s
+	CharacterWaitSeconds = 10,
+	States = {
+		Idle = { Id = "rbxassetid://507766388", Priority = "Idle", Looped = true },
+		Walk = { Id = "rbxassetid://507777826", Priority = "Movement", Looped = true },
+		Greet = { Id = "rbxassetid://507770239", Priority = "Action", Looped = false },
+		Tend = { Id = "", Priority = "Action", Looped = true }, -- TODO(animations): kneeling, weeding
+		Mow = { Id = "", Priority = "Action", Looped = true }, -- TODO(animations): pushing a mower
+	},
+}
+
 return Config

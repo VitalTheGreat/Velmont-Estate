@@ -9,4 +9,6 @@ return {
 	VehiclePad = "VehiclePad",
 	TrapHouse = "TrapHouse",
 	NPCWaypoint = "NPCWaypoint",
+	-- Set by NPCService on the staff it spawns; NPCAnimator claims it on each client.
+	Staff = "EstateStaff",
 }

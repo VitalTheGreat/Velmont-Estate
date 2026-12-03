@@ -20,6 +20,17 @@ return {
 	DoorLocked = "Locked",
 	DoorOpenAngle = "OpenAngleDegrees", -- per-door override; negative swings the other way
 	DisplayName = "DisplayName", -- shown on the prompt
+	DoorId = "DoorId", -- names a door so staff can operate it (e.g. "MainGate")
+
+	-- Waypoint attributes (NPCWaypoint). Place the part flat on the floor; its front face is the
+	-- way staff face when they stop there.
+	WaypointPlace = "Place", -- the named place this waypoint belongs to, e.g. "EntranceHall"
+	WaypointId = "WaypointId", -- optional; only needed to be named in another waypoint's Links
+	WaypointLinks = "Links", -- optional comma-separated WaypointIds to link regardless of sight
+
+	-- Staff model attributes, server-set.
+	StaffId = "StaffId",
+	StaffState = "StaffState", -- animation state read by NPCAnimator: Idle, Walk, Greet, Tend...
 
 	-- Floor parts: overrides the material-derived footstep surface.
 	FootstepSurface = "FootstepSurface",

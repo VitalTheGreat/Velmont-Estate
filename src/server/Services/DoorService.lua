@@ -2,9 +2,10 @@
 -- own pivot, so set the pivot on the hinge in Studio. No part is found by name: the prompt sits on
 -- the door's PrimaryPart, or its first BasePart, or the door itself.
 --
--- Door attributes (all optional): RequiredRank, Locked, OpenAngleDegrees, DisplayName.
+-- Door attributes (all optional): RequiredRank, Locked, OpenAngleDegrees, DisplayName, DoorId.
 -- Opening is a request like any other: the prompt is validated by InteractionService and arrives
--- here over the Bus.
+-- here over the Bus. Staff ask by DoorId over the Bus too (DoorCommand); they carry keys, so a
+-- locked door still opens for them.
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -134,8 +135,24 @@ local function onInteraction(player, prompt, actionId)
 	swing(state, not state.open, player)
 end
 
+local function onCommand(doorId, open, staffId)
+	local matched = false
+	for door, state in pairs(doors) do
+		if door:GetAttribute(Attributes.DoorId) == doorId then
+			matched = true
+			if state.open ~= open then
+				swing(state, open, nil)
+			end
+		end
+	end
+	if not matched then
+		print(LOG, string.format("%s asked for door %s, but no EstateDoor has DoorId=%s", staffId, doorId, doorId))
+	end
+end
+
 function DoorService.start()
 	Bus.subscribe(Bus.Topics.InteractionValidated, onInteraction)
+	Bus.subscribe(Bus.Topics.DoorCommand, onCommand)
 	CollectionService:GetInstanceAddedSignal(Tags.Door):Connect(claim)
 	CollectionService:GetInstanceRemovedSignal(Tags.Door):Connect(release)
 	local existing = CollectionService:GetTagged(Tags.Door)

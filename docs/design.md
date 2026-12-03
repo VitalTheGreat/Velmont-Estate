@@ -187,6 +187,22 @@ parented to each character.
 - NPCs outside the player's streamed region tick a cheap "logical" update —
   schedule advances, position lerps along the graph — with no physics.
 
+**As built (Slice 2)**
+
+- Code lives in `src/server/Services/` (`NPCService`, `ScheduleService`, `PathingService`),
+  `src/server/NPCTasks/` and `src/shared/` (`NPCDefinitions`, `NavGraph`, `StaffState`). Services
+  never require each other: `ScheduleService` writes the entry in force to `StaffState`,
+  `PathingService` feeds `NavGraph`, and `NPCService` reads both.
+- Places are data, not part names: an `NPCWaypoint` part carries a `Place` attribute
+  (`ButlerPantry`, `EntranceHall`, `Cottage`, `Lawn`, `Parterre`, `MainGate`, …). Waypoints in
+  clear sight within 60 studs link themselves; `WaypointId` + `Links` attributes force a link
+  round corners and up stairs.
+- `Mow`, `Tend` and `Dust` are one `Tend` task (work each waypoint of a place in turn, showing the
+  entry's `State`); the module list above is behaviours, not files.
+- "Logical" update is by distance, not streaming: an NPC with no player within 220 studs is
+  anchored and slid along its route at walking pace; nearer, it is a server-owned Humanoid.
+- Staff open doors by `DoorId` through `DoorService` (the dusk gate), never by touching parts.
+
 ### 5.5 Vehicles
 
 | Script | Path | Responsibility |
