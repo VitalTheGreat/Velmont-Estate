@@ -1,4 +1,4 @@
--- Shared configuration for Velmont Estate.
+-- Shared configuration for Velmont Estate: every tunable number and asset ID lives here.
 -- Lua 5.1-compatible Luau only.
 
 local Config = {}
@@ -20,6 +20,353 @@ Config.Estate = {
 	EveningClockTime = 18.5,
 	GateOpenSeconds = 2.5,
 	MaxGuests = 24,
+}
+
+-- Net: how long a client waits for a server remote before warning that it is still waiting.
+Config.Net = {
+	ClientWaitWarnSeconds = 10,
+}
+
+-- Access (design.md 5.1). Private by default: anyone who is not Owner, Resident or Guest is
+-- turned away at join unless OpenToVisitors is true.
+Config.Access = {
+	OpenToVisitors = false,
+	-- Keyed by UserId: [123456789] = true
+	ResidentUserIds = {},
+	-- Stand-in for in-session invitations until OwnerService exists. Keyed by UserId.
+	GuestUserIds = {},
+	-- Studio test players who resolve to no rank (Player1, Player2 in a local server) get this
+	-- instead of being turned away.
+	StudioFallbackRank = "Owner",
+	-- A group-owned place treats this group rank as the Owner.
+	GroupOwnerRank = 255,
+	ZonePollSeconds = 0.5,
+	TurnedAwayMessage = "Velmont is not receiving visitors at present.",
+}
+
+-- Interaction: server-side re-validation of every ProximityPrompt.
+Config.Interaction = {
+	DistanceTolerance = 4, -- studs of slack for latency and character size
+	CooldownSeconds = 0.3, -- per player, per prompt
+}
+
+-- Doors (DoorService). Per-door overrides are attributes on the tagged door; see Attributes.
+Config.Doors = {
+	OpenAngle = math.rad(95), -- swing about the door's pivot; set the pivot on the hinge in Studio
+	SwingSeconds = 1.1,
+	PromptDistance = 8,
+	PromptHoldSeconds = 0,
+	DefaultRequiredRank = "Visitor",
+	ObjectText = "Door",
+	OpenText = "Open",
+	CloseText = "Close",
+	LockedText = "Locked",
+}
+
+-- The estate clock (design.md 6.3). TimeService publishes an anchor; Clock.hours() reads it.
+Config.Time = {
+	StartHour = Config.Estate.EveningClockTime, -- dusk
+	RealMinutesPerEstateDay = 60,
+	HourLogCheckSeconds = 1,
+}
+
+-- Atmosphere (design.md 5.3). Keyframes by estate hour, blended once per UpdateSeconds.
+local function rgb(r, g, b)
+	return Color3.fromRGB(r, g, b)
+end
+
+Config.Atmosphere = {
+	UpdateSeconds = 1,
+	-- Created only when the place has none; anything placed in Studio is adopted instead.
+	Bloom = { Size = 24, Threshold = 1.6 },
+	SunRays = { Spread = 0.6 },
+	DepthOfField = { FarIntensity = 0.08, NearIntensity = 0, FocusDistance = 60, InFocusRadius = 80 },
+	Clouds = { Cover = 0.55, Density = 0.7 },
+	Keyframes = {
+		{
+			hour = 0, -- night
+			ambient = rgb(20, 22, 28),
+			outdoorAmbient = rgb(42, 46, 60),
+			brightness = 0.8,
+			exposure = -0.2,
+			envDiffuse = 0.35,
+			envSpecular = 0.5,
+			atmDensity = 0.4,
+			atmHaze = 1.4,
+			atmGlare = 0,
+			atmColor = rgb(58, 64, 82),
+			atmDecay = rgb(38, 42, 58),
+			cloudColor = rgb(70, 74, 88),
+			ccTint = rgb(220, 228, 255),
+			ccSaturation = -0.15,
+			ccContrast = 0.08,
+			bloom = 0.45,
+			sunRays = 0.01,
+		},
+		{
+			hour = 5, -- before dawn
+			ambient = rgb(30, 30, 38),
+			outdoorAmbient = rgb(66, 66, 84),
+			brightness = 1.1,
+			exposure = -0.1,
+			envDiffuse = 0.45,
+			envSpecular = 0.6,
+			atmDensity = 0.42,
+			atmHaze = 2.4,
+			atmGlare = 0.1,
+			atmColor = rgb(104, 104, 126),
+			atmDecay = rgb(64, 62, 84),
+			cloudColor = rgb(120, 118, 134),
+			ccTint = rgb(234, 234, 250),
+			ccSaturation = -0.1,
+			ccContrast = 0.06,
+			bloom = 0.45,
+			sunRays = 0.04,
+		},
+		{
+			hour = 6.5, -- dawn
+			ambient = rgb(60, 52, 50),
+			outdoorAmbient = rgb(122, 106, 100),
+			brightness = 2,
+			exposure = 0,
+			envDiffuse = 0.7,
+			envSpecular = 0.8,
+			atmDensity = 0.36,
+			atmHaze = 2,
+			atmGlare = 0.6,
+			atmColor = rgb(205, 180, 160),
+			atmDecay = rgb(120, 95, 90),
+			cloudColor = rgb(236, 206, 190),
+			ccTint = rgb(255, 240, 226),
+			ccSaturation = -0.04,
+			ccContrast = 0.06,
+			bloom = 0.5,
+			sunRays = 0.12,
+		},
+		{
+			hour = 9, -- morning
+			ambient = rgb(66, 66, 68),
+			outdoorAmbient = rgb(124, 124, 128),
+			brightness = 2.8,
+			exposure = 0,
+			envDiffuse = 1,
+			envSpecular = 1,
+			atmDensity = 0.3,
+			atmHaze = 1.2,
+			atmGlare = 0.3,
+			atmColor = rgb(199, 202, 210),
+			atmDecay = rgb(110, 112, 122),
+			cloudColor = rgb(250, 250, 250),
+			ccTint = rgb(255, 250, 244),
+			ccSaturation = 0,
+			ccContrast = 0.05,
+			bloom = 0.35,
+			sunRays = 0.06,
+		},
+		{
+			hour = 13, -- midday
+			ambient = rgb(70, 70, 72),
+			outdoorAmbient = rgb(128, 128, 132),
+			brightness = 3,
+			exposure = -0.05,
+			envDiffuse = 1,
+			envSpecular = 1,
+			atmDensity = 0.28,
+			atmHaze = 1,
+			atmGlare = 0.2,
+			atmColor = rgb(199, 205, 214),
+			atmDecay = rgb(106, 112, 125),
+			cloudColor = rgb(255, 255, 255),
+			ccTint = rgb(255, 252, 248),
+			ccSaturation = 0,
+			ccContrast = 0.05,
+			bloom = 0.3,
+			sunRays = 0.05,
+		},
+		{
+			hour = 17, -- late afternoon
+			ambient = rgb(68, 62, 58),
+			outdoorAmbient = rgb(128, 116, 106),
+			brightness = 2.6,
+			exposure = 0,
+			envDiffuse = 0.95,
+			envSpecular = 1,
+			atmDensity = 0.32,
+			atmHaze = 1.6,
+			atmGlare = 0.5,
+			atmColor = rgb(214, 196, 172),
+			atmDecay = rgb(118, 100, 88),
+			cloudColor = rgb(250, 232, 210),
+			ccTint = rgb(255, 244, 228),
+			ccSaturation = 0.02,
+			ccContrast = 0.07,
+			bloom = 0.4,
+			sunRays = 0.1,
+		},
+		{
+			hour = 18.5, -- dusk
+			ambient = rgb(58, 48, 44),
+			outdoorAmbient = rgb(118, 98, 86),
+			brightness = 2.2,
+			exposure = 0.1,
+			envDiffuse = 0.8,
+			envSpecular = 0.9,
+			atmDensity = 0.36,
+			atmHaze = 2.2,
+			atmGlare = 0.9,
+			atmColor = rgb(214, 178, 140),
+			atmDecay = rgb(120, 86, 70),
+			cloudColor = rgb(232, 184, 150),
+			ccTint = rgb(255, 234, 208),
+			ccSaturation = 0.02,
+			ccContrast = 0.08,
+			bloom = 0.6,
+			sunRays = 0.16,
+		},
+		{
+			hour = 20, -- blue hour
+			ambient = rgb(36, 36, 46),
+			outdoorAmbient = rgb(70, 70, 92),
+			brightness = 1.4,
+			exposure = 0,
+			envDiffuse = 0.55,
+			envSpecular = 0.7,
+			atmDensity = 0.38,
+			atmHaze = 1.6,
+			atmGlare = 0.2,
+			atmColor = rgb(110, 110, 140),
+			atmDecay = rgb(60, 58, 80),
+			cloudColor = rgb(104, 104, 128),
+			ccTint = rgb(232, 234, 255),
+			ccSaturation = -0.08,
+			ccContrast = 0.07,
+			bloom = 0.5,
+			sunRays = 0.04,
+		},
+		{
+			hour = 22, -- night
+			ambient = rgb(22, 24, 30),
+			outdoorAmbient = rgb(44, 48, 62),
+			brightness = 0.9,
+			exposure = -0.15,
+			envDiffuse = 0.38,
+			envSpecular = 0.5,
+			atmDensity = 0.4,
+			atmHaze = 1.4,
+			atmGlare = 0,
+			atmColor = rgb(60, 66, 84),
+			atmDecay = rgb(40, 44, 60),
+			cloudColor = rgb(72, 76, 90),
+			ccTint = rgb(222, 228, 255),
+			ccSaturation = -0.14,
+			ccContrast = 0.08,
+			bloom = 0.45,
+			sunRays = 0.01,
+		},
+	},
+}
+
+-- Head tracking (design.md 5.2, 6.4). Shared so sender, relay and receivers cannot disagree.
+Config.HeadTracking = {
+	SendHz = 20, -- client send tick
+	RelayHz = 20, -- server relay tick
+	RelayRadius = 150, -- studs; receivers further away get nothing
+	ThresholdSteps = 2, -- quantised steps of change needed before a send
+	-- Each axis quantises to 0..Steps over [-Range, Range]. Steps is even so neutral is exact.
+	-- Packed value = yawStep * PackBase + pitchStep.
+	Steps = 254,
+	PackBase = 256,
+	YawRange = math.rad(80),
+	PitchRange = math.rad(55),
+	MaxMessagesPerSecond = 30, -- server drop threshold per sender (SendHz plus slack)
+	CullMargin = 50, -- receivers stop posing rigs beyond RelayRadius + this
+}
+
+-- Character posing (CharacterController). Shares sum to 1 so the head lands on the target; the
+-- torso leaning into the look is the counter-lean.
+Config.Character = {
+	NeckYawShare = 0.65,
+	WaistYawShare = 0.35,
+	NeckPitchShare = 0.75,
+	WaistPitchShare = 0.25,
+	-- When the camera swings round to face the character, the head returns to centre.
+	BehindFadeStart = math.rad(100),
+	BehindFadeEnd = math.rad(140),
+	LocalResponse = 18, -- smoothing rate, 1/s
+	RemoteResponse = 9,
+	BreathHz = 0.22,
+	BreathPitch = math.rad(0.7),
+	BreathLift = 0.012, -- studs
+}
+
+-- Camera (CameraController).
+Config.Camera = {
+	ShoulderOffset = Vector3.new(1.6, 0.35, 0),
+	InteriorOffsetScale = 0.7,
+	WallMargin = 0.75, -- studs kept between the focus and a wall
+	ShoulderProbeHeight = 1.5, -- studs above the root the wall probe starts
+	OutdoorMaxZoom = 20,
+	InteriorMaxZoom = 9,
+	CeilingProbe = 16, -- studs above the head that count as a roof
+	InteriorProbeSeconds = 0.25,
+	FirstPersonDistance = 1, -- focus closer than this means first person
+	DefaultFov = 70,
+	MinFov = 55,
+	MaxFov = 85,
+	SwayIdle = math.rad(0.12),
+	SwayWalk = math.rad(0.3),
+	SwayRate = 0.35, -- noise speed
+	SwayRollShare = 0.5,
+	WalkSpeedReference = 16,
+	Response = 6, -- easing rate for offset, zoom and FOV, 1/s
+	ZoomEpsilon = 0.01,
+}
+
+-- Footsteps (FootstepController). A surface with no sound IDs is silent and Roblox's default
+-- footstep plays there instead. Audio must be licensed (design.md 8): Roblox's licensed
+-- libraries or the owner's own uploads.
+Config.Footsteps = {
+	HearingDistance = 60, -- studs from the camera
+	RollOffMinDistance = 6,
+	MinSpeed = 1.5, -- studs/s before steps sound
+	BaseStepsPerSecond = 1.6,
+	StepsPerStud = 0.04, -- extra steps/s per stud/s of speed
+	GroundProbe = 1.2, -- studs below the feet that still count as grounded
+	PitchVariation = 0.06,
+	VolumeVariation = 0.1,
+	VoicesPerCharacter = 2,
+	LandingPhase = 0.6, -- step phase after standing still, so the first step comes promptly
+	CharacterWaitSeconds = 10,
+	Surfaces = {
+		Marble = { volume = 0.45, soundIds = {} }, -- TODO(sounds): hard soles on polished stone
+		Gravel = { volume = 0.55, soundIds = {} }, -- TODO(sounds): loose gravel
+		Hardwood = { volume = 0.5, soundIds = {} }, -- TODO(sounds): floorboards
+		Carpet = { volume = 0.3, soundIds = {} }, -- TODO(sounds): muffled, carpet
+		Grass = { volume = 0.4, soundIds = {} }, -- TODO(sounds): lawn
+	},
+	-- Floor material -> surface. A FootstepSurface attribute, or a MaterialVariant named after a
+	-- surface, overrides this.
+	MaterialSurfaces = {
+		[Enum.Material.Marble] = "Marble",
+		[Enum.Material.Granite] = "Marble",
+		[Enum.Material.Slate] = "Marble",
+		[Enum.Material.Limestone] = "Marble",
+		[Enum.Material.Concrete] = "Marble",
+		[Enum.Material.Pavement] = "Marble",
+		[Enum.Material.Cobblestone] = "Marble",
+		[Enum.Material.Brick] = "Marble",
+		[Enum.Material.Basalt] = "Marble",
+		[Enum.Material.Rock] = "Marble",
+		[Enum.Material.Pebble] = "Gravel",
+		[Enum.Material.Ground] = "Gravel",
+		[Enum.Material.Sand] = "Gravel",
+		[Enum.Material.Wood] = "Hardwood",
+		[Enum.Material.WoodPlanks] = "Hardwood",
+		[Enum.Material.Fabric] = "Carpet",
+		[Enum.Material.Grass] = "Grass",
+		[Enum.Material.LeafyGrass] = "Grass",
+		[Enum.Material.Mud] = "Grass",
+	},
 }
 
 return Config
