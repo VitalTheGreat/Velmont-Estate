@@ -1,0 +1,33 @@
+name: Build place
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Lua 5.1
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lua5.1
+
+      - name: Validate and build
+        run: python3 tools/build.py
+
+      - name: Upload place file
+        uses: actions/upload-artifact@v4
+        with:
+          name: velmont-estate-${{ github.sha }}
+          path: out/velmont-estate.rbxlx
+          if-no-files-found: error
+          retention-days: 30

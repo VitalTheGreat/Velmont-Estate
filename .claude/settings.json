@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 tools/build.py)",
+      "Bash(python3 tools/build.py --check-only)",
+      "Bash(luac5.1 -p *)",
+      "Bash(git status)",
+      "Bash(git diff *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git log *)"
+    ]
+  }
+}

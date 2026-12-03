@@ -1,0 +1,18 @@
+# Build output
+out/
+*.rbxl
+*.rbxlx
+!assets/**/*.rbxlx
+
+# Studio
+*.rbxlx.lock
+*.rbxl.lock
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# OS
+.DS_Store
+Thumbs.db
