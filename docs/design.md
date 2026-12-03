@@ -245,6 +245,57 @@ Where screen-space UI is unavoidable — a settings panel, a score summary — i
 uses `UITheme` only: charcoal grounds, champagne rules, generous margins, one
 weight of type at two sizes.
 
+### 5.8 Life on the estate
+
+The systems above make a working estate. These make it one worth spending an evening in. Each is
+small on its own; together they are most of the difference between a well-built map and a place
+that feels inhabited.
+
+| Script | Path | Responsibility |
+| --- | --- | --- |
+| `CompanionService.lua` | `src/server/Services/` | A dog. Follows the owner at a loose distance, sits when you stop, waits outside doors it cannot pass, comes when called, and sleeps in front of a lit hearth. Uses the same waypoint graph as staff |
+| `CompanionController.lua` | `src/client/Controllers/` | Companion animation state and the whistle/call input |
+| `SeasonService.lua` | `src/server/Services/` | Spring, summer, autumn, winter on a long cycle driven by `TimeService` |
+| `HearthService.lua` | `src/server/Services/` | Fireplaces lit by hand. Light, flicker, chimney smoke visible from the grounds, burn-down over hours |
+| `PostService.lua` | `src/server/Services/` | A letter or two on the hall table each morning |
+| `GramophoneService.lua` | `src/server/Services/` | Record player in the drawing room, server-synced so everyone hears the same groove at the same timestamp |
+| `Records.lua` | `src/shared/` | The record collection as data — sleeve art, title, asset ID, year |
+| `GuestBookService.lua` | `src/server/Services/` | Physical book in the entrance hall; every visitor signs it with a date, persisted |
+
+**The dog.** The single highest-value item on this list for a place meant to be enjoyed alone. An
+empty mansion is lonely in a way a mansion with a dog in it is not. Keep it quiet — no quest
+markers, no stats, no inventory. It follows, it waits, it sleeps by the fire. Name set in
+`Config.lua`.
+
+**Seasons.** The grounds are static geometry, so the cheapest way to make them feel alive over time
+is to change their dress. Tagged `SeasonalFoliage` instances swap colour and transparency; winter
+bares the orchard and accumulates snow on tagged `SnowSurface` parts; autumn warms the lighting and
+drops leaves in the hedge walk; spring blossoms. Ambience follows — birdsong in spring, wind in
+winter. One tag set, four palettes, and the estate stops looking like the same afternoon forever.
+
+**Hearths.** Fire is the warmest thing you can put in a cold charcoal palette. Lighting a fire
+should be a deliberate act with a match, not a toggle, and the smoke should show from the drive so
+the house reads as occupied from outside.
+
+**The post.** Letters are the cheapest possible world-building: they imply everything beyond the
+gates without building any of it. Estate business, a note from the groundskeeper about the orchard,
+a seasonal notice, an invitation. Read at the hall table or in the study ledger.
+
+**The gramophone.** A record player in the drawing room, browsing physical sleeves rather than a
+menu. The owner's own uploads belong here.
+
+**Lights out.** Not a script of its own — a behaviour of `ScheduleService`. At night the staff
+visibly close the house: room lights go out one by one, shutters draw, the gate shuts, the butler
+walks a final circuit and retires. Watching the house go to sleep is the single best argument that
+the staff are real and not decoration.
+
+**The guest book and the gallery.** Everyone who visits signs the book in the entrance hall. Recent
+signatories appear as framed portraits on the gallery landing. Over a year the estate accumulates a
+visible history of who has been there.
+
+**Range records.** Personal bests on the scoring post at the clay range, seasonal high score, and a
+plaque for a clean 25.
+
 ## 6. Technical architecture
 
 ### 6.1 Tag-driven instances
@@ -328,6 +379,13 @@ Outcome: no HUD anywhere, and the place stops looking like a Roblox place.
 **Slice 6 — depth**
 `WeatherService`, `AmbienceService`, `FootIKController`, `DialogueService`,
 remaining staff and task modules, `SaveService` records.
+
+**Slice 7 — life on the estate**
+`SeasonService`, `HearthService`, `CompanionService` and `CompanionController`,
+`PostService`, `GramophoneService` and `Records`, `GuestBookService`, the
+lights-out routine in `ScheduleService`, and range records in `SkeetService`.
+Outcome: the estate changes with the season, the fires are lit, the post comes,
+the house goes to sleep at night, and the dog is asleep in front of the hearth.
 
 ## 8. Constraints
 
