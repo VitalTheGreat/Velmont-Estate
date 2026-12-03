@@ -283,6 +283,17 @@ local function makeContext(npc)
 		return nil
 	end
 
+	-- Stops where it stands, abandoning any route in progress.
+	function ctx.halt()
+		npc.routeToken = npc.routeToken + 1
+		npc.route = nil
+		npc.pendingPlace = nil
+		npc.arrived = true
+		if npc.near then
+			npc.humanoid:Move(Vector3.zero)
+		end
+	end
+
 	function ctx.arrived()
 		return npc.arrived and npc.route == nil and npc.pendingPlace == nil
 	end
@@ -428,6 +439,16 @@ local function spawn(def, homeNode)
 	end
 	model:SetAttribute(Attributes.StaffId, def.Id)
 	model:SetAttribute(Attributes.StaffState, "Idle")
+	-- Speaking to staff is DialogueService's; the prompt is made here because the model is ours.
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = "SpeakPrompt"
+	prompt.ObjectText = def.Name
+	prompt.ActionText = Config.Dialogue.ActionText
+	prompt.MaxActivationDistance = Config.Dialogue.PromptDistance
+	prompt.HoldDuration = 0
+	prompt.RequiresLineOfSight = false
+	prompt:SetAttribute(Attributes.ActionId, "Converse")
+	prompt.Parent = root
 	root.Anchored = true
 
 	local npc = {
@@ -475,7 +496,7 @@ local function step(npc)
 		return
 	end
 
-	local entry = StaffState.assignments[npc.def.Id] or npc.def.Default
+	local entry = StaffState.conversations[npc.def.Id] or StaffState.assignments[npc.def.Id] or npc.def.Default
 	if entry ~= npc.entry then
 		assign(npc, entry)
 	end

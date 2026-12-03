@@ -6,4 +6,8 @@ local StaffState = {}
 -- [staffId] = the schedule entry (a table from NPCDefinitions) currently in force
 StaffState.assignments = {}
 
+-- [staffId] = { Task = "Converse", Partner = player } while DialogueService holds a conversation
+-- with them; it outranks the schedule until it is cleared.
+StaffState.conversations = {}
+
 return StaffState

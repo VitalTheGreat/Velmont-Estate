@@ -249,6 +249,21 @@ parented to each character.
 - `Dust`, `Sweep` and `Cook` are `StaffState`s of the `Tend` task. Their animations are
   TODO(animations) and fall back to idle.
 
+**As built (Slice 6: dialogue)**
+
+- `NPCService` puts a "Speak" prompt on each member of staff (`ActionId` `Converse`).
+  `DialogueService` claims it once `InteractionService` has validated it. While a conversation
+  lasts, `StaffState.conversations` outranks the schedule: the `Converse` task halts them, nods
+  and keeps them turned to the speaker, and the schedule resumes when it ends.
+- Trees are data in `src/shared/Dialogue.lua`, one per staff member. Openings and lines are
+  chosen on the server by conditions: first meeting, spoken to today, hours, weather, rank. The
+  client (`DialogueController`) only draws the line and sends back the number of the reply
+  picked. A pick from out of reach, walking away (14 studs) or 90 idle seconds ends it.
+- What each member of staff remembers (times spoken, last estate day) lives in `Profiles`, the
+  per-player record. It is kept for the visit only until `SaveService` writes are approved.
+- Nobody is addressed as sir or madam. Staff clothing is still unset (TODO(assets)), so they
+  appear as plain mannequins.
+
 ### 5.5 Vehicles
 
 | Script | Path | Responsibility |

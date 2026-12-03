@@ -510,6 +510,17 @@ Config.FootIK = {
 	SmoothTime = 0.05,
 }
 
+-- Conversations with the staff (DialogueService, DialogueController). Lines are in Dialogue.
+Config.Dialogue = {
+	ActionText = "Speak",
+	PromptDistance = 8,
+	CloseDistance = 14, -- walking further than this from them ends it
+	IdleSeconds = 90, -- a conversation left this long ends
+	CheckSeconds = 0.5,
+	GreetSeconds = 1.2, -- the staff member's nod before they settle to listen
+	Width = 560, -- the client's panel
+}
+
 -- Waypoint graph (PathingService and NavGraph).
 Config.Pathing = {
 	LinkRadius = 60, -- waypoints within this distance and in clear sight of each other are linked
