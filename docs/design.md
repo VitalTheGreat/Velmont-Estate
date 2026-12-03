@@ -503,6 +503,15 @@ plaque for a clean 25.
   same moment and the record turns at 78 rpm. All six records in `src/shared/Records.lua` have
   empty `SoundId`s until you supply licensed uploads; until then the sleeves can be browsed but
   not played.
+- **The guest book and the gallery (as built):** `studio/SetupGuestBook.lua` lays the book open
+  on the entrance hall's console table, at the end away from the post (`GuestBook`). It also hangs
+  three gilt frames on the gallery landing's west wall (`GalleryFrame`, ordered by their `Frame`
+  attribute). Holding "Sign" writes your display name and the real date into the book, once a day
+  each; "Read" (F) shows the newest 14 lines. The newest signatories hang in the frames, newest
+  in Frame 1: the server names the sitter, and each client draws their avatar headshot with a
+  brass name plate. **Not yet persisted:** the book lives in `src/shared/GuestBook.lua` and lasts
+  as long as the server. Keeping it in the DataStore is a saved-data change and waits on the
+  owner's approval, together with SaveService.
 - Not built: leaf fall in the hedge walk (needs a licensed leaf texture), and gradual snow
   accumulation (snow arrives with the season).
 
@@ -637,6 +646,8 @@ and a single service claims each tag:
 | `EstateHearth`, `EstateChimney` | `HearthService`; `HearthController` draws them (client) |
 | `PostTable` | `PostService` |
 | `EstateGramophone` | `GramophoneService`; `GramophoneController` plays and turns it (client) |
+| `GuestBook` | `GuestBookService` |
+| `GalleryFrame` | `GuestBookService` names the sitter; `GuestBookController` draws the portrait (client) |
 
 An estate with 40 doors and 200 lights cannot afford a script per instance, and
 the place file becomes unmanageable long before it becomes slow.

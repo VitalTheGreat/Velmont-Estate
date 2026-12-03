@@ -109,4 +109,10 @@ return {
 	GramophoneRecord = "Record",
 	GramophoneStartedAt = "RecordStartedAt",
 	Turntable = "Turntable",
+
+	-- GalleryFrame attributes. Frame orders the frames (set in Studio); the signatory it shows is
+	-- server-set (absent while the frame is empty).
+	GalleryFrame = "Frame",
+	GalleryUserId = "SitterUserId",
+	GalleryName = "SitterName",
 }

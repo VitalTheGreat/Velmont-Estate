@@ -39,4 +39,8 @@ return {
 	-- A gramophone model (GramophoneService). Inside it, the part with a Turntable attribute is
 	-- the record that turns while it plays.
 	Gramophone = "EstateGramophone",
+	-- The guest book in the entrance hall, and the portrait frames on the gallery landing
+	-- (GuestBookService). A frame's Frame attribute (1, 2, ...) orders it, newest signatory first.
+	GuestBook = "GuestBook",
+	GalleryFrame = "GalleryFrame",
 }

@@ -637,6 +637,21 @@ Config.Gramophone = {
 	BrowserWidth = 420,
 }
 
+-- The guest book (GuestBookService; SaveService keeps it once saving is approved).
+Config.GuestBook = {
+	RequiredRank = "Visitor", -- everyone who visits signs
+	PromptDistance = 8,
+	ObjectText = "The guest book",
+	SignText = "Sign",
+	SignHoldSeconds = 0.8,
+	ReadText = "Read",
+	ReadKey = Enum.KeyCode.F,
+	Keep = 500, -- signatures kept in the book
+	ShowLines = 14, -- the newest shown when it is read
+	ReadWidth = 460,
+	ReadDistance = 10,
+}
+
 -- Conversations with the staff (DialogueService, DialogueController). Lines are in Dialogue.
 Config.Dialogue = {
 	ActionText = "Speak",
