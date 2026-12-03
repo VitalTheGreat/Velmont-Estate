@@ -292,6 +292,11 @@ post at the range and recorded to the owner's record via `SaveService`.
 - **Laying out the range:** keep every stand at least ~20 studs from the clays' flight lines. A
   clay passing 10 studs from the gun sweeps ~7° in one frame, wider than the whole pattern, and
   becomes a matter of network luck rather than skill (seen in testing).
+- **Where it is:** `studio/SetupRange.lua` lays the range out on the slope behind the manor
+  (stands at z 665 facing downhill, away from the house; High tower at x 470, Low house at x 650;
+  the post behind the stands facing the walk down). Because the stands sit ~7 studs above the
+  houses, each house carries a steeper `LaunchElevation` (22 and 25 degrees) so the birds cross
+  about 17 studs above the stands. A full round there scored 25 of 25 with a correct lead.
 
 ### 5.7 Interface
 
