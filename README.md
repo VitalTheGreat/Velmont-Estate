@@ -1,53 +1,42 @@
 # Velmont Estate
 
-Private estate place for Roblox. Scripts live in `src/`, the place file is built by
-`tools/build.py` into `out/velmont-estate.rbxlx`.
+A private country estate on Roblox. See `docs/design.md` for the full design.
 
-## Build
+## Setup (one time, on the computer that runs Roblox Studio)
 
-```bash
-python3 tools/build.py
+1. Install [Git](https://git-scm.com), [Roblox Studio](https://create.roblox.com), [Rokit](https://github.com/rojo-rbx/rokit) and [Claude Code](https://claude.com/claude-code).
+2. Clone the repo and install the pinned tools:
+   ```
+   git clone https://github.com/VitalTheGreat/Velmont-Estate.git
+   cd Velmont-Estate
+   rokit install
+   rojo plugin install
+   ```
+3. Create (or open) the **Velmont Estate** place in Studio — it holds the manor and grounds; this
+   repo holds only the code.
+4. In Game Settings → Security, turn on **Enable Studio Access to API Services** (needed for saving
+   player data later).
+5. Start live sync, in the repo folder:
+   ```
+   rojo serve
+   ```
+   Then open the Rojo plugin in Studio and click **Connect**. Rojo only manages
+   `ReplicatedStorage.Shared`, `ServerScriptService.Server` and
+   `StarterPlayer.StarterPlayerScripts.Client` — the manor, grounds and every other instance you
+   build in Studio are never touched.
+6. Run `claude` in the repo folder.
+
+## Checks
+
+```
+pip install lupa
+python3 scripts/check.py
 ```
 
-Output: `out/velmont-estate.rbxlx` — open it directly in Roblox Studio.
-
-Options:
-
-```bash
-python3 tools/build.py --check-only   # validate scripts, don't emit a place
-python3 tools/build.py --out PATH     # custom output path
-```
+Parses every script as real Lua 5.1 (so Luau-only syntax like `continue`, backticks, `+=`, and type
+annotations are rejected), scans for banned patterns, and runs StyLua, selene and a Rojo build when
+those tools are installed.
 
 ## Layout
 
-```
-src/
-  ReplicatedStorage/      -> ReplicatedStorage
-  ServerScriptService/    -> ServerScriptService
-  StarterPlayer/
-    StarterPlayerScripts/ -> StarterPlayer.StarterPlayerScripts
-```
-
-Folders under those map 1:1 to Roblox `Folder` instances. File suffix decides class:
-
-| File                | Instance    |
-| ------------------- | ----------- |
-| `Name.server.lua`   | Script      |
-| `Name.client.lua`   | LocalScript |
-| `Name.lua`          | ModuleScript|
-
-## Rules enforced by the build
-
-Scripts must be Lua 5.1-compatible Luau. The build fails on:
-
-- compound assignment (`+=`, `-=`, `*=`, `/=`, `..=`)
-- `continue`
-- backtick string interpolation
-- type annotations (`local x: number`, `-> ReturnType`)
-- `luac5.1 -p` syntax errors (skipped with a warning if `luac5.1` isn't installed)
-
-## One-time Studio setup
-
-The generated place sets lighting colours and time of day, but not the lighting
-engine. In Studio set `Lighting.Technology` to **Future** once, then save your own
-copy if you want it persisted.
+See `CLAUDE.md` for the full project layout and rules.

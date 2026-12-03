@@ -1,52 +1,61 @@
 # Velmont Estate — project rules
 
-A private estate place for Roblox. Mature audience, no childish elements.
+A private country estate on Roblox, built for the owner's own enjoyment. Mature audience, no
+childish elements. Owner: Phillip (VitalTheGreat).
 
-## Hard constraints on all Lua
+The design lives in `docs/design.md` — zones, services, staff roster, the four locked-in decisions
+(R15 rig, constraint-based vehicles, private-by-default access, 2048-stud grounds) and the build
+slices. Read it before adding a system, and update it when a decision changes.
 
-Code must be **Lua 5.1-compatible Luau**. The build validates with `luac5.1 -p`,
-so the following are forbidden and will fail CI:
+## Rules that must never break
 
-- compound assignment: `+=`, `-=`, `*=`, `/=`, `..=` — write `x = x + 1`
-- `continue` — restructure with `if`/`else`
-- backtick string interpolation — use `..` or `string.format`
-- type annotations: `local x: number`, `function f(a: string): number`
-- `//` integer division, bitwise operators, goto
+- **The server is the only authority.** Clients send requests through `Net.call`; handlers validate
+  every argument (rank, distance, cost) before acting. Never trust a client-sent value.
+- **One clock.** `TimeService` (once built) is the only source of estate time. Lighting, staff
+  schedules and the pocket watch all read from it.
+- **Map connections go through CollectionService tags**, listed in `src/shared/Tags.lua`. Never look
+  up map parts by name or position in code, and never script a part directly — one service claims
+  each tag.
+- **No remote code.** Never `require` an asset ID, never `loadstring`, never `getfenv`/`setfenv`.
+  `scripts/check.py` fails on these.
 
-Use `while true do ... task.wait() end` loops, `task.spawn`/`task.wait` over
-`spawn`/`wait`, and `:GetService()` for every service reference.
+## Code standards
 
-## Design
+- **Lua 5.1-compatible Luau.** No `+=` or other compound assignment, no `continue`, no backtick
+  strings, no type annotations, no `//`, no bitwise operators, no `goto`. `scripts/check.py` parses
+  every file with a real Lua 5.1 interpreter and fails on any of these.
+- Format with StyLua (tabs, 120 columns, `Lua51` syntax target). Lint with selene.
+- One module per file, returning a single table. A service or controller exposes `start()` and
+  nothing else; `init.server.lua` / `init.client.lua` require and start everything under
+  `Services/` / `Controllers/` automatically — dropping a new module in that folder is enough.
+- No service requires another service directly; shared state goes through `src/shared` data
+  modules (`EstateData`, `Tags`, `Config`).
+- PascalCase for modules and instances, camelCase for locals.
+- Comments explain why, not what.
 
-`docs/design.md` is the authoritative system map — zones, services, staff
-roster, build slices, and the four locked-in decisions (R15 rig,
-constraint-based vehicles, private-by-default access, 2048-stud grounds).
-Read it before adding a system, and update it when a decision changes.
+## Layout
 
-Non-negotiables from it: server authority on every state change, one clock
-(`TimeService`), tag-driven instances via `CollectionService` with one service
-per tag, and no scripts parented to individual parts.
+```
+default.project.json   Rojo project. Manages only the three code folders below; the manor and
+                       grounds stay in the published Studio place (ignoreUnknownInstances keeps
+                       Rojo away from everything else -- a sync never touches your geometry).
+rokit.toml             Pinned tool versions (rojo, selene, stylua). Run `rokit install` after clone.
+src/shared/            ReplicatedStorage.Shared -- EstateData, Tags, Config, Net (request router)
+src/server/             ServerScriptService.Server -- init.server.lua boots Services/
+src/client/             StarterPlayer.StarterPlayerScripts.Client -- init.client.lua boots Controllers/
+studio/                 One-off Luau scripts run in Studio (map cleanup, marker placement)
+scripts/check.py        Syntax, banned patterns, StyLua, selene, Rojo build
+docs/design.md          The system map -- read before adding a system
+```
 
-## Structure
+## Workflow
 
-- `src/<Service>/...` mirrors the Roblox instance tree; folders become `Folder`s
-- `Name.server.lua` → `Script`, `Name.client.lua` → `LocalScript`, `Name.lua` → `ModuleScript`
-- Shared config and modules go in `src/ReplicatedStorage/Modules/`
-- Never hand-edit `out/*.rbxlx` — it is generated
+1. Make the change.
+2. Run `python3 scripts/check.py`. Fix everything it reports before going further.
+3. With `rojo serve` running and the Rojo Studio plugin connected, test in Studio. Repeat until
+   clean.
+4. Commit with a message that says what changed and why. Never commit built place files
+   (`.rbxl`/`.rbxlx`) — Rojo generates those, Git should not track them.
 
-## Build
-
-`python3 tools/build.py` produces a single `out/velmont-estate.rbxlx`.
-Run it after any script change; it must exit 0 before committing.
-
-## Aesthetic
-
-Charcoal and champagne-gold palette. Sophisticated, restrained, grounded.
-No neon, no cartoon proportions, no meme assets.
-
-## Conventions
-
-- Tabs for indentation in Lua, 4 spaces in Python
-- PascalCase for instances and modules, camelCase for locals
-- One module per file, returning a single table
-- Keep server authority: never trust a client-sent value without validation
+Ask before changing anything under "Rules that must never break", and before any change that could
+affect saved player data.

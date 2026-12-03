@@ -1,4 +1,4 @@
-name: Build place
+name: Checks
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
+  check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -16,18 +16,25 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install Lua 5.1
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y lua5.1
+      - name: Install lupa
+        run: pip install lupa --break-system-packages
 
-      - name: Validate and build
-        run: python3 tools/build.py
+      - name: Install Rokit
+        uses: CompeyDev/setup-rokit@v0.2.1
 
-      - name: Upload place file
+      - name: Install pinned tools (rojo, selene, stylua)
+        run: rokit install
+
+      - name: Run checks
+        run: python3 scripts/check.py
+
+      - name: Build place (code only -- map lives in the published Studio place)
+        run: rojo build default.project.json -o VelmontEstate.rbxlx
+
+      - name: Upload code-only build
         uses: actions/upload-artifact@v4
         with:
-          name: velmont-estate-${{ github.sha }}
-          path: out/velmont-estate.rbxlx
+          name: velmont-estate-code-${{ github.sha }}
+          path: VelmontEstate.rbxlx
           if-no-files-found: error
           retention-days: 30

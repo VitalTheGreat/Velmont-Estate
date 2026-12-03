@@ -1,12 +1,10 @@
-# Build output
-out/
+# Rojo / Studio
 *.rbxl
 *.rbxlx
-!assets/**/*.rbxlx
+sourcemap.json
 
-# Studio
-*.rbxlx.lock
-*.rbxl.lock
+# Rokit (installed tools live outside the repo)
+.rokit/
 
 # Python
 __pycache__/

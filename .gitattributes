@@ -1,0 +1,3 @@
+# Enforce Unix line endings in the repository so StyLua (line_endings = "Unix") passes
+# on any OS without needing per-developer git config.
+* text=auto eol=lf
