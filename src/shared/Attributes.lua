@@ -69,6 +69,13 @@ return {
 	-- Player attribute, client-set preference read by CameraController.
 	FieldOfView = "EstateFOV",
 
+	-- ReplicatedStorage attributes, server-set: the weather and season now in force, by name.
+	Weather = "EstateWeather",
+	Season = "EstateSeason",
+
+	-- Map parts: which face carries the drawing (a NormalId name); Front when absent.
+	MapFace = "MapFace",
+
 	-- Lighting attributes: WeatherService scales a time-of-day field (e.g. "Weather_brightness").
 	WeatherScalePrefix = "Weather_",
 }

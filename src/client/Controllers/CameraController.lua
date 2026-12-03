@@ -18,6 +18,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Attributes = require(Shared:WaitForChild("Attributes"))
 local CameraEffects = require(Shared:WaitForChild("CameraEffects"))
 local Config = require(Shared:WaitForChild("Config"))
+local Settings = require(Shared:WaitForChild("Settings"))
 
 local CameraController = {}
 
@@ -132,6 +133,9 @@ local function sway(dt)
 		local v = root.AssemblyLinearVelocity
 		local walk = math.min(1, Vector3.new(v.X, 0, v.Z).Magnitude / settings.WalkSpeedReference)
 		amplitude = settings.SwayIdle + (settings.SwayWalk - settings.SwayIdle) * walk
+	end
+	if not Settings.get("CameraSway") then
+		amplitude = 0
 	end
 	local t = os.clock() * settings.SwayRate
 	local recoilPitch, recoilYaw = CameraEffects.recoil(dt, settings.RecoilRecovery)

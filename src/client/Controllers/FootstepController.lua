@@ -15,6 +15,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Attributes = require(Shared:WaitForChild("Attributes"))
 local Config = require(Shared:WaitForChild("Config"))
+local Settings = require(Shared:WaitForChild("Settings"))
 
 local FootstepController = {}
 
@@ -67,7 +68,9 @@ local function playStep(state, surfaceName)
 	state.voice = state.voice % #state.voices + 1
 	local sound = state.voices[state.voice]
 	sound.SoundId = surface.soundIds[random:NextInteger(1, #surface.soundIds)]
-	sound.Volume = surface.volume * (1 + random:NextNumber(-settings.VolumeVariation, settings.VolumeVariation))
+	sound.Volume = surface.volume
+		* Settings.get("FootstepVolume")
+		* (1 + random:NextNumber(-settings.VolumeVariation, settings.VolumeVariation))
 	sound.PlaybackSpeed = 1 + random:NextNumber(-settings.PitchVariation, settings.PitchVariation)
 	sound:Play()
 end
@@ -126,7 +129,7 @@ local function step(dt)
 			if result and speed >= settings.MinSpeed then
 				local surfaceName = surfaceFor(result)
 				local custom = hasSounds(surfaceName)
-				setDefaultMuted(state, custom)
+				setDefaultMuted(state, custom or Settings.get("FootstepVolume") <= 0)
 				if custom then
 					state.phase = state.phase + dt * (settings.BaseStepsPerSecond + speed * settings.StepsPerStud)
 					if state.phase >= 1 then

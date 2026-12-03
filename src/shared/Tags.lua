@@ -22,4 +22,8 @@ return {
 	ShotgunTemplate = "ShotgunTemplate",
 	-- Set by DiscService on every clay in flight; ClayController claims it on each client.
 	Clay = "EstateClay",
+	-- The estate map in the entrance hall (EstateMapController draws it, on each client).
+	EstateMap = "EstateMap",
+	-- The ledger on the study desk (LedgerController opens it, on each client).
+	Ledger = "EstateLedger",
 }

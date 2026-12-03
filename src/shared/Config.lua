@@ -566,4 +566,80 @@ Config.Shotgun = {
 	HearingDistance = 400,
 }
 
+-- The diegetic interface (design.md 5.7): no HUD. Time from a pocket watch, the grounds from a map
+-- in the hall, settings and records from a ledger on the study desk. Screen-space panels, where
+-- unavoidable, use UITheme only.
+Config.Interface = {
+	-- Roblox's own screen furniture, hidden. Chat stays.
+	HiddenCoreGui = {
+		Enum.CoreGuiType.Health,
+		Enum.CoreGuiType.Backpack,
+		Enum.CoreGuiType.PlayerList,
+		Enum.CoreGuiType.EmotesMenu,
+	},
+	Prompt = {
+		Width = 250, -- pixels
+		Height = 54,
+		HoldBar = 2,
+	},
+	Watch = {
+		Keys = { Enum.KeyCode.T, Enum.KeyCode.DPadUp },
+		Size = 270, -- pixels at a 1080-pixel-high screen; scales with the screen
+		RaiseSeconds = 0.45,
+		Numerals = { "XII", "III", "VI", "IX" },
+		DayNames = { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday" },
+	},
+	Map = {
+		-- The part of the grounds the map shows: centre (X, Z) and width in studs; the height
+		-- follows the map part's proportions.
+		Center = Vector2.new(520, 250),
+		Span = 1500,
+		CellsAcross = 60, -- survey resolution; each cell is one raycast, made once per client
+		PixelsPerStud = 50,
+		ActiveDistance = 18, -- staff marks show and move while you stand this close
+		UpdateSeconds = 0.25,
+		Labels = {
+			{ Text = "Velmont", Position = Vector3.new(518, 0, 430) },
+			{ Text = "Front Drive", Position = Vector3.new(518, 0, 250) },
+			{ Text = "Clay Range", Position = Vector3.new(560, 0, 690) },
+			{ Text = "Lawn", Position = Vector3.new(560, 0, -150) },
+		},
+	},
+	Ledger = {
+		ObjectText = "The ledger",
+		ActionText = "Open",
+		PromptDistance = 7,
+		CloseDistance = 14, -- walking further than this from the desk closes it
+		Width = 640,
+		Height = 460,
+	},
+}
+
+-- Personal settings, kept on the player's own client and set in the ledger (LedgerController).
+-- Each lists its choices in order; the ledger shows them as they appear here.
+Config.Settings = {
+	{
+		Id = "CameraSway",
+		Label = "Camera sway",
+		Default = true,
+		Options = { { Label = "On", Value = true }, { Label = "Off", Value = false } },
+	},
+	{
+		Id = "FieldOfView",
+		Label = "Field of view",
+		Default = 70,
+		Options = {
+			{ Label = "Narrow", Value = 60 },
+			{ Label = "Natural", Value = 70 },
+			{ Label = "Wide", Value = 80 },
+		},
+	},
+	{
+		Id = "FootstepVolume",
+		Label = "Footsteps",
+		Default = 1,
+		Options = { { Label = "Full", Value = 1 }, { Label = "Soft", Value = 0.5 }, { Label = "Off", Value = 0 } },
+	},
+}
+
 return Config

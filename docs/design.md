@@ -318,6 +318,28 @@ Where screen-space UI is unavoidable — a settings panel, a score summary — i
 uses `UITheme` only: charcoal grounds, champagne rules, generous margins, one
 weight of type at two sizes.
 
+**As built (Slice 5).**
+
+- Shared: `UITheme` (the only visual constants), `UIComponents` (screen, panel, list, text, rule,
+  button, fade), `Settings` (the player's own choices, held on their client for the visit).
+- `InterfaceController` hides Roblox's health bar, backpack, player list and emote wheel. Chat
+  stays. Tools the estate hands over are equipped by the server.
+- `PromptController` (the design's `InteractionClient`) switches every ProximityPrompt to the
+  Custom style on the client and draws it in the estate's hand. Server validation is untouched.
+- `PocketWatchController`: T (or d-pad up) raises a drawn pocket watch reading the one clock,
+  with the day and, once those services exist, the weather and season (`EstateWeather` and
+  `EstateSeason` attributes on ReplicatedStorage). The second face for needs comes with Slice 9.
+- `EstateMapController` claims `EstateMap`: the map is a survey of the real grounds made once
+  on each client (one downward ray per cell, inked by what it meets), so it never goes out of
+  date. Within 18 studs, staff and the viewer appear as live marks. `studio/SetupInterface.lua`
+  stands it on an easel at the west side of the entrance hall, turned toward the front door.
+- `LedgerController` claims `EstateLedger`: the book on the study table upstairs (tagged by the
+  same script). Pages: Settings (camera sway, field of view, footsteps) and The range (this
+  visit's rounds, from `SkeetService` through the `RangeRecord` request). Settings and records
+  are kept for the visit only until `SaveService` writes are approved.
+- The ledger and map prompts are made on the client. They open local views and change nothing
+  on the server, so `InteractionService` has nothing to validate.
+
 ### 5.8 Life on the estate
 
 The systems above make a working estate. These make it one worth spending an evening in. Each is
@@ -492,6 +514,8 @@ and a single service claims each tag:
 | `TrapHouse` | `SkeetService` |
 | `ShootingStand`, `RangePost` | `SkeetService` |
 | `ShotgunTemplate` | `ShotgunService` |
+| `EstateMap` | `EstateMapController` (client) |
+| `EstateLedger` | `LedgerController` (client) |
 | `EstateClay` (made at runtime) | `ClayController` |
 | `NPCWaypoint` | `PathingService` |
 
@@ -524,6 +548,8 @@ each other is the defect that is hardest to find later.
 | Clay landing sweep | 20Hz, only while clays fly | Server |
 | Clay flight | Every frame, only while clays exist | Client |
 | Range abandon check | 1Hz | Server |
+| Map marks | 4Hz, only within 18 studs of the map | Client |
+| Pocket watch hands | Every frame, only while raised | Client |
 
 ### 6.5 Module contract
 
