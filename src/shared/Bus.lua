@@ -36,6 +36,8 @@ Bus.Topics = {
 	ClayLost = "ClayLost",
 	-- (player, score, card) -- a full round was shot; card[stand] lists true (hit) / false per clay.
 	RangeRoundFinished = "RangeRoundFinished",
+	-- (weatherName, previousName) -- the weather began to change.
+	WeatherChanged = "WeatherChanged",
 	-- (seasonName) -- the season changed.
 	SeasonChanged = "SeasonChanged",
 	-- (hearth, isLit) -- a hearth was lit or burned out.

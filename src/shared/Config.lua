@@ -409,6 +409,65 @@ Config.NPC = {
 	TendPauseMax = 14,
 }
 
+-- Weather (design.md 5.3). Each state lasts a random span of estate hours, then moves to one of
+-- its Next states by Weight; Fog is only chosen, and only lasts, within its During windows.
+-- Scale multiplies an Atmosphere keyframe field and Add is added after; fields not named stay
+-- as the time of day has them. Rain (0 to 1) is how hard it rains, drawn on each client.
+Config.Weather = {
+	StepSeconds = 1, -- how often the server advances a change in progress
+	TransitionHours = 0.75, -- estate hours to move from one weather to the next
+	Start = "Clear",
+	States = {
+		Clear = {
+			Weight = 5,
+			Hours = { 3, 8 },
+			Next = { "Clear", "Overcast", "Fog" },
+		},
+		Overcast = {
+			Weight = 3,
+			Hours = { 2, 5 },
+			Next = { "Clear", "Overcast", "Rain", "Fog" },
+			Scale = { brightness = 0.72, sunRays = 0.3, atmGlare = 0.3, envSpecular = 0.8, bloom = 0.8 },
+			Add = { atmHaze = 0.8, cloudCover = 0.3, cloudDensity = 0.1, ccSaturation = -0.06 },
+		},
+		Rain = {
+			Weight = 2,
+			Hours = { 1, 3 },
+			Next = { "Overcast" },
+			Rain = 1,
+			Scale = { brightness = 0.5, sunRays = 0, atmGlare = 0, envSpecular = 1.15, atmDensity = 1.35 },
+			Add = { atmHaze = 1.6, cloudCover = 0.45, cloudDensity = 0.25, ccSaturation = -0.14, exposure = -0.15 },
+		},
+		Fog = {
+			Weight = 2,
+			Hours = { 1, 2.5 },
+			Next = { "Clear", "Overcast" },
+			During = { { 4.5, 8.5 }, { 17.5, 21 } }, -- dawn and dusk only
+			Scale = { sunRays = 0.4, atmGlare = 0.2 },
+			Add = { atmDensity = 0.35, atmHaze = 2.5, ccSaturation = -0.08 },
+		},
+	},
+}
+
+-- Rain as drawn on each client (WeatherController): a sheet of streaks over the camera that
+-- stops under a roof. The texture is one of Roblox's built-in particle textures --
+-- TODO(assets): a proper rain streak.
+Config.Rain = {
+	Rate = 2600, -- particles per second at full rain
+	Area = 70, -- studs square over the camera
+	Height = 40, -- studs above the camera they fall from
+	Speed = 100,
+	Lifetime = 0.6, -- long enough to fall past the camera, no longer
+	Size = 0.3,
+	Squash = 3, -- stretches each particle upright into a streak
+	Color = Color3.fromRGB(190, 200, 215),
+	Transparency = 0.2,
+	LightInfluence = 0.6, -- a little of its own light, or it vanishes against grey sky
+	Texture = "rbxasset://textures/particles/sparkles_main.dds",
+	RoofCheckSeconds = 0.25,
+	RoofHeight = 60, -- anything solid this far above the camera counts as a roof
+}
+
 -- Waypoint graph (PathingService and NavGraph).
 Config.Pathing = {
 	LinkRadius = 60, -- waypoints within this distance and in clear sight of each other are linked

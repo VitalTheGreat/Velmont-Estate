@@ -76,6 +76,12 @@ return {
 	-- Map parts: which face carries the drawing (a NormalId name); Front when absent.
 	MapFace = "MapFace",
 
-	-- Lighting attributes: WeatherService scales a time-of-day field (e.g. "Weather_brightness").
+	-- Lighting attributes written by WeatherService and read by AtmosphereService: a time-of-day
+	-- field is multiplied by the scale, then the offset is added (e.g. "Weather_brightness").
 	WeatherScalePrefix = "Weather_",
+	WeatherOffsetPrefix = "WeatherAdd_",
+	-- ReplicatedStorage attributes, server-set: the weather being moved toward, and the estate
+	-- hour (Clock.totalHours) at which the move began. Clients ease their own effects over the
+	-- same span (Config.Weather.TransitionHours).
+	WeatherSince = "EstateWeatherSince",
 }

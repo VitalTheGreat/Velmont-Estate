@@ -6,8 +6,10 @@
 -- created. The Sky is never created here -- the design calls for a real skybox, so this service
 -- waits for one. Lighting.Technology cannot be set from a script; set it to Future in Studio.
 --
--- Weather (Slice 6) multiplies on top of the time-of-day values through Lighting attributes, so
--- time and weather never fight over the same property.
+-- Weather multiplies and offsets the time-of-day values through Lighting attributes (written by
+-- WeatherService), so time and weather never fight over the same property. Cloud cover and
+-- density have no keyframes of their own: they start from Config.Atmosphere.Clouds and only the
+-- weather moves them.
 
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -38,11 +40,30 @@ local BINDINGS = {
 	{ "atmColor", "atmosphere", "Color" },
 	{ "atmDecay", "atmosphere", "Decay" },
 	{ "cloudColor", "clouds", "Color" },
+	{ "cloudCover", "clouds", "Cover" },
+	{ "cloudDensity", "clouds", "Density" },
 	{ "ccTint", "colorCorrection", "TintColor" },
 	{ "ccSaturation", "colorCorrection", "Saturation" },
 	{ "ccContrast", "colorCorrection", "Contrast" },
 	{ "bloom", "bloom", "Intensity" },
 	{ "sunRays", "sunRays", "Intensity" },
+}
+
+-- Fields without keyframes, and the range each property accepts once weather has moved it.
+local BASE = { cloudCover = settings.Clouds.Cover, cloudDensity = settings.Clouds.Density }
+local LIMITS = {
+	cloudCover = { 0, 1 },
+	cloudDensity = { 0, 1 },
+	atmDensity = { 0, 1 },
+	atmHaze = { 0, 10 },
+	atmGlare = { 0, 10 },
+	brightness = { 0, 10 },
+	envDiffuse = { 0, 1 },
+	envSpecular = { 0, 1 },
+	exposure = { -3, 3 },
+	ccSaturation = { -1, 1 },
+	bloom = { 0, 10 },
+	sunRays = { 0, 1 },
 }
 
 local function blend(a, b, t)
@@ -127,11 +148,27 @@ local function apply(hours)
 	for _, binding in ipairs(BINDINGS) do
 		local instance = stack[binding[2]]
 		if instance and instance.Parent then
-			local value = blend(a[binding[1]], b[binding[1]], t)
-			-- Weather scales numbers through a Lighting attribute named after the field.
-			local scale = Lighting:GetAttribute(Attributes.WeatherScalePrefix .. binding[1])
-			if type(value) == "number" and type(scale) == "number" then
-				value = value * scale
+			local field = binding[1]
+			local from = a[field]
+			local to = b[field]
+			if from == nil then
+				from = BASE[field]
+				to = BASE[field]
+			end
+			local value = blend(from, to, t)
+			if type(value) == "number" then
+				local scale = Lighting:GetAttribute(Attributes.WeatherScalePrefix .. field)
+				local offset = Lighting:GetAttribute(Attributes.WeatherOffsetPrefix .. field)
+				if type(scale) == "number" then
+					value = value * scale
+				end
+				if type(offset) == "number" then
+					value = value + offset
+				end
+				local limit = LIMITS[field]
+				if limit then
+					value = math.clamp(value, limit[1], limit[2])
+				end
 			end
 			instance[binding[3]] = value
 		end

@@ -149,6 +149,22 @@ than code.
 | Fog | Short fog distance, dense haze | Muffled, sparse | Dawn and dusk only |
 | Night | Interior lights up, moonlight ambient | Insects, owls | Driven by `TimeService`, not a weather state proper |
 
+**As built (Slice 6: weather)**
+
+- `WeatherService` runs the states on the one clock. Each lasts a random span of estate hours,
+  then eases into one of its `Next` states by weight over 0.75 estate hours. Fog is chosen, and
+  lasts, only at dawn and dusk. Everything is in `Config.Weather`.
+- It never sets a lighting property. It writes `Weather_<field>` (scale) and
+  `WeatherAdd_<field>` (offset) attributes on `Lighting`, and `AtmosphereService` applies them on
+  top of the time of day, clamped to each property's range. Cloud cover and density have no
+  keyframes; they start from `Config.Atmosphere.Clouds` and only the weather moves them.
+- The state being moved toward, and when the move began, are the `EstateWeather` and
+  `EstateWeatherSince` attributes on ReplicatedStorage (read by the watch, rain and ambience), and
+  the `WeatherChanged` Bus topic on the server.
+- `WeatherController` (client) draws the rain as particles over the camera, eased across the same
+  transition and stopped under any roof. The streak texture is a built-in placeholder,
+  TODO(assets). Rain on glass and the audio column wait for licensed sounds.
+
 ### 5.4 Staff
 
 The largest engineering item. Designed as data plus one driver, never as scripts
@@ -566,6 +582,8 @@ each other is the defect that is hardest to find later.
 | Clay flight | Every frame, only while clays exist | Client |
 | Range abandon check | 1Hz | Server |
 | Map marks | 4Hz, only within 18 studs of the map | Client |
+| Weather blend | 1Hz; attributes written only when they change | Server |
+| Rain roof check | 4Hz, while it rains | Client |
 | Pocket watch hands | Every frame, only while raised | Client |
 
 ### 6.5 Module contract
