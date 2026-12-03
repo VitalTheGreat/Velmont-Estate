@@ -10,4 +10,8 @@ StaffState.assignments = {}
 -- with them; it outranks the schedule until it is cleared.
 StaffState.conversations = {}
 
+-- [room] = true while the staff have put that room's lights out for the night (ScheduleService
+-- writes, LightingService reads).
+StaffState.darkRooms = {}
+
 return StaffState

@@ -20,6 +20,10 @@ NPCDefinitions.Staff = {
 		Schedule = {
 			-- At the door through the day, receiving whoever arrives.
 			{ From = 7, To = 22, Task = "Greet", Place = "EntranceHall" },
+			-- Then the last round of the house as the lights go out (Config.LightsOut), the hall
+			-- last, before he retires to the pantry.
+			{ From = 22, To = 22.6, Task = "Walk", Place = "EastWing" },
+			{ From = 22.6, To = 23.35, Task = "Walk", Place = "EntranceHall" },
 		},
 		Default = { Task = "Idle", Place = "ButlerPantry" },
 	},

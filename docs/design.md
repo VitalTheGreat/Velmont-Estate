@@ -512,6 +512,17 @@ plaque for a clean 25.
   brass name plate. **Not yet persisted:** the book lives in `src/shared/GuestBook.lua` and lasts
   as long as the server. Keeping it in the DataStore is a saved-data change and waits on the
   owner's approval, together with SaveService.
+- **Lights out (as built):** `ScheduleService` closes the house room by room on the hours in
+  `Config.LightsOut`: the cellar at 22:00, the east wing at 22:24, the centre at 22:42, the west
+  wing at 23:00, the entrance hall at 23:18, and upstairs at 23:45. It records which rooms are dark
+  in `StaffState.darkRooms` and announces each on `RoomLightsChanged`. The new `LightingService`
+  owns `EstateLight` and puts each room's lamps out one after another; at 06:30 they return to the
+  state they were in on the map. The butler walks the east wing and then the hall as the rooms go
+  dark, and retires to the pantry at 23:21, just after the hall goes dark.
+  `studio/SetupLights.lua` tagged the 118 lamps under a ceiling inside the manor. Their `Room` is
+  the wing and floor (Cellar, EastWing, Centre, EntranceHall, WestWing, Upstairs), cut at
+  measured walls, until the zones have real bounds.
+  Not built: shutters (the map has none). The gate is already shut at dusk by the groundskeeper.
 - Not built: leaf fall in the hedge walk (needs a licensed leaf texture), and gradual snow
   accumulation (snow arrives with the season).
 
@@ -631,7 +642,7 @@ and a single service claims each tag:
 | Tag | Claimed by |
 | --- | --- |
 | `EstateDoor` | `DoorService` |
-| `EstateLight` | `LightingService` |
+| `EstateLight` | `LightingService` (lights out at night, `Room` attribute groups them) |
 | `EstateSeat` | `SeatingService` |
 | `EstateZone` | `AccessService` (zones); `AmbienceController` reads the zone a player is in |
 | `VehiclePad` | `GarageService` |
@@ -688,6 +699,7 @@ each other is the defect that is hardest to find later.
 | Hearth burn-out check | Every 2 s | Server |
 | Hearth flicker | Every frame, lit fires within 90 studs; size and smoke at 4 Hz | Client |
 | Gramophone | Record turns every frame, only while playing; end check 1 Hz | Client / Server |
+| Lights out | Room check rides the 1 Hz schedule tick; one lamp per 0.12 s while a room switches | Server |
 
 ### 6.5 Module contract
 

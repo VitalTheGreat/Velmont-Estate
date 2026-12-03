@@ -18,6 +18,8 @@ Bus.Topics = {
 	StaffArrived = "StaffArrived",
 	-- (staffId, entry) -- the schedule moved a staff member to a new entry (see StaffState).
 	StaffAssignmentChanged = "StaffAssignmentChanged",
+	-- (room, isLit) -- the staff lit a room or put its lights out (Config.LightsOut).
+	RoomLightsChanged = "RoomLightsChanged",
 	-- (doorId, isOpen, staffId) -- staff asked for a door to be opened or closed.
 	DoorCommand = "DoorCommand",
 	-- (vehicleId, cframe, player) -- put this car at this spot (player is nil for the estate itself).

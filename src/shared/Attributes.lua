@@ -115,4 +115,8 @@ return {
 	GalleryFrame = "Frame",
 	GalleryUserId = "SitterUserId",
 	GalleryName = "SitterName",
+
+	-- EstateLight attribute, set in Studio: the room (light group) a lit part belongs to, which
+	-- Config.LightsOut closes in order.
+	LightRoom = "Room",
 }

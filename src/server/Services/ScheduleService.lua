@@ -2,6 +2,10 @@
 -- (design.md 6.4). Reads the one clock; writes StaffState.assignments, which NPCService reads,
 -- and announces each change on the Bus. It knows nothing of NPC models, so a routine keeps
 -- advancing whether or not its NPC has been spawned or anyone is near.
+--
+-- Lights out (design.md 5.8) is part of the same routine: at night the staff close the house room
+-- by room (Config.LightsOut). This decides which rooms are dark (StaffState.darkRooms) and says so
+-- on the Bus; LightingService, which owns the lights, puts them out.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -23,6 +27,27 @@ local function entryFor(definition, hours)
 		end
 	end
 	return definition.Default
+end
+
+local function closeTheHouse(hours)
+	local settings = Config.LightsOut
+	for _, room in ipairs(settings.Rooms) do
+		local dark = Clock.within(hours, room.OutAt, settings.MorningHour)
+		if (StaffState.darkRooms[room.Room] or false) ~= dark then
+			StaffState.darkRooms[room.Room] = dark or nil
+			print(
+				LOG,
+				string.format(
+					"%02d:%02d %s %s",
+					math.floor(hours),
+					math.floor(hours % 1 * 60),
+					room.Room,
+					dark and "-- lights out" or "-- lit"
+				)
+			)
+			Bus.publish(Bus.Topics.RoomLightsChanged, room.Room, not dark)
+		end
+	end
 end
 
 local function evaluate(hours)
@@ -53,6 +78,7 @@ function ScheduleService.start()
 			local hours = Clock.hours()
 			if hours then
 				evaluate(hours)
+				closeTheHouse(hours)
 			elseif not waiting then
 				waiting = true
 				print(LOG, "waiting for TimeService to publish the estate clock")

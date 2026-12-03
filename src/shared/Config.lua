@@ -637,6 +637,22 @@ Config.Gramophone = {
 	BrowserWidth = 420,
 }
 
+-- Lights out (design.md 5.8): a behaviour of ScheduleService, carried out by LightingService.
+-- Each room's lights go out at its hour, in this order, as the butler walks the house; every room
+-- is lit again at MorningHour. Rooms are the Room attribute on EstateLight parts.
+Config.LightsOut = {
+	MorningHour = 6.5,
+	Rooms = {
+		{ Room = "Cellar", OutAt = 22 },
+		{ Room = "EastWing", OutAt = 22.4 },
+		{ Room = "Centre", OutAt = 22.7 },
+		{ Room = "WestWing", OutAt = 23 },
+		{ Room = "EntranceHall", OutAt = 23.3 }, -- the butler's last stop before he retires
+		{ Room = "Upstairs", OutAt = 23.75 },
+	},
+	StaggerSeconds = 0.12, -- between one lamp and the next in a room, so it goes dark lamp by lamp
+}
+
 -- The guest book (GuestBookService; SaveService keeps it once saving is approved).
 Config.GuestBook = {
 	RequiredRank = "Visitor", -- everyone who visits signs
