@@ -30,4 +30,8 @@ return {
 	SeasonalFoliage = "SeasonalFoliage",
 	-- Surfaces that take snow in winter: roofs, terraces, the drive (SeasonService).
 	SnowSurface = "SnowSurface",
+	-- A fireplace: a part lying in the grate, front face toward the room (HearthService). A
+	-- Chimney part with the same HearthId is where its smoke rises.
+	Hearth = "EstateHearth",
+	Chimney = "EstateChimney",
 }

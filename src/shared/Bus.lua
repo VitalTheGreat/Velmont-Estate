@@ -40,7 +40,7 @@ Bus.Topics = {
 	WeatherChanged = "WeatherChanged",
 	-- (seasonName) -- the season changed.
 	SeasonChanged = "SeasonChanged",
-	-- (hearth, isLit) -- a hearth was lit or burned out.
+	-- (hearth, isLit, player) -- a hearth was lit (by player) or burned out (player nil).
 	HearthChanged = "HearthChanged",
 	-- (player, kind, amount) -- something satisfied one of a player's needs.
 	NeedSatisfied = "NeedSatisfied",

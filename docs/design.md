@@ -482,6 +482,14 @@ plaque for a clean 25.
 - `studio/SetupSeasons.lua` tagged about 20,000 parts by their imported model names: Canopy,
   Shrub, Flower and Lawn, plus 310 roof parts as `SnowSurface`. No orchard is tagged yet: tag its
   canopies `Foliage = Orchard` to have them bare in winter.
+- **Hearths (as built):** `studio/SetupHearths.lua` lays three: drawing room, library and
+  cellar. Each has an invisible `EstateHearth` part in the grate and an `EstateChimney` part on
+  the roof above it. Hold "Strike a match" (1.2 s) to light a fire; "Add a log" extends it. The
+  server stores only `BurnsUntil` (an estate hour) and publishes `HearthChanged`.
+  `HearthController` draws the flames, the flickering light and the chimney smoke from that
+  attribute, so a fire burns down with no network traffic. The crackle needs a licensed sound
+  (`Config.Hearth.CrackleSoundId`). Staff do not light fires yet: the west wing is not on the
+  waypoint graph.
 - Not built: leaf fall in the hedge walk (needs a licensed leaf texture), and gradual snow
   accumulation (snow arrives with the season).
 
@@ -613,6 +621,7 @@ and a single service claims each tag:
 | `EstateClay` (made at runtime) | `ClayController` |
 | `NPCWaypoint` | `PathingService` |
 | `SeasonalFoliage`, `SnowSurface` | `SeasonService` |
+| `EstateHearth`, `EstateChimney` | `HearthService`; `HearthController` draws them (client) |
 
 An estate with 40 doors and 200 lights cannot afford a script per instance, and
 the place file becomes unmanageable long before it becomes slow.
@@ -650,6 +659,8 @@ each other is the defect that is hardest to find later.
 | Foot IK | Every frame, 6 nearest characters, 3 rays each | Client |
 | Pocket watch hands | Every frame, only while raised | Client |
 | Season check | Every 30 s; a re-dress (400 parts a frame) only when the season turns | Server |
+| Hearth burn-out check | Every 2 s | Server |
+| Hearth flicker | Every frame, lit fires within 90 studs; size and smoke at 4 Hz | Client |
 
 ### 6.5 Module contract
 

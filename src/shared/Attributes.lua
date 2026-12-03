@@ -96,4 +96,10 @@ return {
 	-- On a SeasonalFoliage instance: its kind, a key of Config.Season.Looks (Canopy, Orchard,
 	-- Shrub, Flower, Lawn).
 	Foliage = "Foliage",
+
+	-- Hearth and Chimney attributes. HearthId pairs a chimney with its hearth; BurnsUntil is
+	-- server-set, the estate hour (Clock.totalHours) the fire goes out, absent when cold. Clients
+	-- draw the fire's size from it, so a fire burning down costs no traffic.
+	HearthId = "HearthId",
+	HearthBurnsUntil = "BurnsUntil",
 }

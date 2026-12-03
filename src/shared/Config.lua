@@ -575,6 +575,35 @@ Config.Season = {
 	},
 }
 
+-- Fireplaces (HearthService lights them; HearthController draws them). Hours are estate hours.
+Config.Hearth = {
+	RequiredRank = "Guest",
+	PromptDistance = 8,
+	LightText = "Strike a match",
+	LightHoldSeconds = 1.2, -- lighting a fire is a deliberate act, not a toggle
+	LogText = "Add a log",
+	LogHoldSeconds = 0.6,
+	BurnHours = 3, -- a fresh fire
+	LogHours = 1.5, -- each log added
+	MaxHours = 6, -- the most a grate holds
+	CheckSeconds = 2, -- the server's burn-out check
+	-- Drawing (client): a fire's strength is its hours left over FullHours, at most 1; under
+	-- EmberStrength only embers glow.
+	FullHours = 3,
+	EmberStrength = 0.15,
+	Flame = {
+		Size = 4,
+		Heat = 7,
+		Color = Color3.fromRGB(255, 140, 50),
+		SecondaryColor = Color3.fromRGB(255, 60, 20),
+	},
+	Light = { Range = 18, Brightness = 2.4, Color = Color3.fromRGB(255, 150, 80), FlickerSpeed = 9 },
+	Smoke = { Size = 5, Opacity = 0.22, RiseVelocity = 7, Color = Color3.fromRGB(170, 170, 175) },
+	FlickerRange = 90, -- studs from the camera within which the light flickers every frame
+	CrackleSoundId = "", -- TODO(audio): a licensed fire crackle, played at each lit hearth
+	CrackleVolume = 0.5,
+}
+
 -- Conversations with the staff (DialogueService, DialogueController). Lines are in Dialogue.
 Config.Dialogue = {
 	ActionText = "Speak",
