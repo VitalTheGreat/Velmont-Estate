@@ -784,6 +784,7 @@ Config.Chassis = {
 Config.Range = {
 	RequiredRank = "Guest",
 	KeepRounds = 50, -- rounds kept in each player's record; the oldest go first
+	PlaqueCheckDelay = 8, -- seconds after joining before a stored best is read for the plaque
 	Sequence = {
 		{ { "High" }, { "Low" }, { "High", "Low" }, { "High" } },
 		{ { "High" }, { "Low" }, { "High", "Low" }, { "Low" } },

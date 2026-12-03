@@ -10,6 +10,11 @@
 -- its clays has broken or come down. Walking off, dying or leaving ends the round unrecorded.
 -- A finished round is published as RangeRoundFinished and kept in the player's record (Profiles,
 -- which SaveService stores) so the study ledger can show it (the RangeRecord request).
+--
+-- Range records (design.md 5.8): the board shows the shooter's personal best and the best round of
+-- the season, and the back of the post carries a brass plaque naming everyone here with a clean
+-- score. The season's best is kept for the life of the server: keeping it across servers would be
+-- new saved data, which waits on the owner's approval.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -39,7 +44,10 @@ local round -- { player, stand, step, card, busy, presentation, farSince, connec
 local presentations = {} -- [id] = { round, expected, order, results, resolved }
 local clayPresentation = {} -- [clayId] = presentation id
 local nextPresentationId = 0
-local lastResult -- { name, score, card, abandoned } shown on the board between rounds
+local lastResult -- { player, name, card, abandoned } shown on the board between rounds
+local seasonBest -- { name, hits } the best round this season, on this server
+local plaque -- the TextLabel engraved on the back of the post
+local clean = {} -- [userId] = name: shooters here whose best is a clean score
 
 local function housesUsed()
 	local used, list = {}, {}
@@ -135,13 +143,13 @@ local function buildBoard(part)
 	padding.Parent = frame
 	local layout = Instance.new("UIListLayout")
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
-	layout.Padding = UDim.new(0.01, 0)
+	layout.Padding = UDim.new(0.008, 0)
 	layout.Parent = frame
 
-	local rowHeight = 0.62 / #settings.Sequence
+	local rowHeight = 0.45 / #settings.Sequence -- leaves room for the records line
 	local refs = { rows = {} }
-	refs.title = label(frame, "Title", 1, 0.1, "VELMONT ESTATE  ·  CLAY RANGE", palette.Champagne)
-	refs.shooter = label(frame, "Shooter", 2, 0.09, "", palette.Parchment)
+	refs.title = label(frame, "Title", 1, 0.09, "VELMONT ESTATE  ·  CLAY RANGE", palette.Champagne)
+	refs.shooter = label(frame, "Shooter", 2, 0.08, "", palette.Parchment)
 	for stand = 1, #settings.Sequence do
 		local row = Instance.new("Frame")
 		row.Name = "Stand" .. stand
@@ -169,19 +177,97 @@ local function buildBoard(part)
 		end
 		refs.rows[stand] = marks
 	end
-	refs.total = label(frame, "Total", 50, 0.09, "", palette.Champagne)
-	refs.status = label(frame, "Status", 51, 0.07, "", palette.ChampagneSoft)
+	refs.total = label(frame, "Total", 50, 0.08, "", palette.Champagne)
+	refs.status = label(frame, "Status", 51, 0.06, "", palette.ChampagneSoft)
+	refs.records = label(frame, "Records", 52, 0.06, "", palette.ChampagneSoft)
 	return refs
+end
+
+local function perfect()
+	local count = 0
+	for _, stand in ipairs(settings.Sequence) do
+		for _, presentation in ipairs(stand) do
+			count = count + #presentation
+		end
+	end
+	return count
+end
+
+local function buildPlaque(part)
+	local gui = Instance.new("SurfaceGui")
+	gui.Name = "RangePlaque"
+	gui.Face = Enum.NormalId.Back
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = settings.BoardPixelsPerStud
+	gui.LightInfluence = 0.6
+	gui.Parent = part
+	local brass = Instance.new("Frame")
+	brass.AnchorPoint = Vector2.new(0.5, 0)
+	brass.Position = UDim2.fromScale(0.5, 0.08)
+	brass.Size = UDim2.fromScale(0.8, 0.6)
+	brass.BackgroundColor3 = palette.Champagne
+	brass.Parent = gui
+	local edge = Instance.new("UIStroke")
+	edge.Color = palette.CharcoalDeep
+	edge.Thickness = 2
+	edge.Parent = brass
+	local layout = Instance.new("UIListLayout")
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Parent = brass
+	label(brass, "Heading", 1, 0.22, string.format("A CLEAN %d", perfect()), palette.CharcoalDeep)
+	local names = label(brass, "Names", 2, 0.74, "", palette.CharcoalDeep)
+	names.TextScaled = false
+	names.TextSize = math.floor(settings.BoardPixelsPerStud * 0.35)
+	names.TextWrapped = true
+	names.TextYAlignment = Enum.TextYAlignment.Top
+	return names
+end
+
+local function recordsLine(player)
+	local parts = {}
+	if player and player.Parent then
+		local range = Profiles.get(player).Range
+		if range.Best > 0 then
+			table.insert(parts, string.format("%s's best %d", player.DisplayName, range.Best))
+		end
+	end
+	if seasonBest then
+		table.insert(parts, string.format("This season %d, %s", seasonBest.hits, seasonBest.name))
+	end
+	return table.concat(parts, "  ·  ")
+end
+
+-- The plaque on the back of the post: everyone here whose best is a clean score.
+local function renderPlaque()
+	if not plaque then
+		return
+	end
+	local names = {}
+	for _, name in pairs(clean) do
+		table.insert(names, name)
+	end
+	table.sort(names)
+	plaque.Text = #names > 0 and table.concat(names, "\n") or "Not yet shot"
+end
+
+local function checkClean(player)
+	if Profiles.get(player).Range.Best >= perfect() then
+		clean[player.UserId] = player.DisplayName
+	else
+		clean[player.UserId] = nil
+	end
+	renderPlaque()
 end
 
 local function renderBoard()
 	if not board then
 		return
 	end
-	local card, name, status
+	local card, name, status, shooter
 	if round then
 		card = round.card
 		name = round.player.DisplayName
+		shooter = round.player
 		local houses = settings.Sequence[round.stand][round.step]
 		if round.busy then
 			status = "Stand " .. round.stand .. "  ·  " .. describe(houses)
@@ -191,6 +277,7 @@ local function renderBoard()
 	elseif lastResult then
 		card = lastResult.card
 		name = lastResult.name
+		shooter = lastResult.player
 		status = lastResult.abandoned and "Round not finished" or "Round complete"
 	else
 		card = {}
@@ -221,6 +308,7 @@ local function renderBoard()
 		board.total.Text = ""
 	end
 	board.status.Text = status
+	board.records.Text = recordsLine(shooter)
 end
 
 -- Rounds -------------------------------------------------------------------------------------
@@ -236,7 +324,7 @@ local function endRound(completed)
 	end
 	local player = finished.player
 	local hits, shot = totalOf(finished.card)
-	lastResult = { name = player.DisplayName, card = finished.card, abandoned = not completed }
+	lastResult = { player = player, name = player.DisplayName, card = finished.card, abandoned = not completed }
 	RangeState.shooter = nil
 	RangeState.stand = nil
 	if player.Parent then
@@ -256,6 +344,10 @@ local function endRound(completed)
 			range.Best, range.Out = hits, shot
 		end
 		Profiles.touch(player)
+		if not seasonBest or hits > seasonBest.hits then
+			seasonBest = { name = player.DisplayName, hits = hits }
+		end
+		checkClean(player)
 		print(LOG, string.format("%s shot %d of %d", player.Name, hits, shot))
 		Bus.publish(Bus.Topics.RangeRoundFinished, player, hits, finished.card)
 	else
@@ -483,6 +575,8 @@ local function claimPost(part)
 	prompt:SetAttribute(Attributes.RequiredRank, settings.RequiredRank)
 	prompt.Parent = part
 	board = buildBoard(part)
+	plaque = buildPlaque(part)
+	renderPlaque()
 	renderBoard()
 end
 
@@ -494,11 +588,13 @@ local function releasePost(part)
 		endRound(false)
 	end
 	prompt:Destroy()
-	local gui = part:FindFirstChild("RangeScorecard")
-	if gui then
-		gui:Destroy()
+	for _, name in ipairs({ "RangeScorecard", "RangePlaque" }) do
+		local gui = part:FindFirstChild(name)
+		if gui then
+			gui:Destroy()
+		end
 	end
-	post, prompt, board = nil, nil, nil
+	post, prompt, board, plaque = nil, nil, nil, nil
 end
 
 local function watchTag(tag, claim, release)
@@ -552,6 +648,24 @@ function SkeetService.start()
 		if round and round.player == player then
 			endRound(false)
 		end
+		clean[player.UserId] = nil
+		renderPlaque()
+	end)
+	-- A shooter's stored best counts once it has loaded (SaveService fills the record after join).
+	local function arrived(player)
+		task.delay(settings.PlaqueCheckDelay, function()
+			if player.Parent then
+				checkClean(player)
+			end
+		end)
+	end
+	Players.PlayerAdded:Connect(arrived)
+	for _, player in ipairs(Players:GetPlayers()) do
+		arrived(player)
+	end
+	Bus.subscribe(Bus.Topics.SeasonChanged, function()
+		seasonBest = nil
+		renderBoard()
 	end)
 
 	watchTag(Tags.TrapHouse, claimHouse, releaseHouse)

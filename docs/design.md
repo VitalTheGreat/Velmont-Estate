@@ -523,6 +523,12 @@ plaque for a clean 25.
   the wing and floor (Cellar, EastWing, Centre, EntranceHall, WestWing, Upstairs), cut at
   measured walls, until the zones have real bounds.
   Not built: shutters (the map has none). The gate is already shut at dusk by the groundskeeper.
+- **Range records (as built):** the scoring board's last line gives the shooter's personal best
+  (already kept in `Profiles`) and the best round of the season. The back of the scoring post has
+  a brass plaque, "A CLEAN 25", naming everyone present whose best is a clean score. No new saved
+  fields were added. **The season's best lasts only as long as the server**, and the plaque lists
+  only shooters who are here, until the owner approves keeping estate-wide records in the
+  DataStore.
 - Not built: leaf fall in the hedge walk (needs a licensed leaf texture), and gradual snow
   accumulation (snow arrives with the season).
 
