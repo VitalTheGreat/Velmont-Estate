@@ -386,38 +386,21 @@ ledger — never as a persistent HUD.
 decay rate. Some evenings the point is to walk the grounds, and a system that will not let you do
 that has failed. Default: on, slow.
 
-### 5.11 Radio and television
+### 5.11 Radio
 
 | Script | Path | Responsibility |
 | --- | --- | --- |
 | `Stations.lua` | `src/shared/` | Radio stations as data — name, frequency, playlist of audio asset IDs |
 | `RadioService.lua` | `src/server/Services/` | Server-synced playback: everyone on a station hears the same point in the same track |
-| `Channels.lua` | `src/shared/` | Television channels as data — name, schedule, reel frames or video asset ID |
-| `BroadcastService.lua` | `src/server/Services/` | Drives the television set; schedule follows the estate clock |
-| `TunerController.lua` | `src/client/Controllers/` | Tuning both, through the physical dial on each set |
+| `TunerController.lua` | `src/client/Controllers/` | Tuning, through the physical dial on each set |
 
-**Radio.** Sets in the drawing room, the kitchen and the garage, plus the car radio — all tuned
-independently, all server-synced per station. Stations are playlists of audio assets: Roblox's
-licensed libraries, or the owner's own uploads. The kitchen set is a detail worth building: the
-cook has it on while she works, hums along, and turns it off when she leaves for the night.
+Sets in the drawing room, the kitchen and the garage, plus the car radio — all tuned independently,
+all server-synced per station. Stations are playlists of audio assets: Roblox's licensed libraries,
+or the owner's own uploads.
 
-**Television — platform constraint.** Roblox cannot stream video from a URL. `VideoFrame` plays
-only video assets uploaded to Roblox as `rbxassetid://`, each upload costs 2,000 Robux, and uploads
-are capped at 20 a day and require a 13+ ID-verified account with rights to the footage. A
-TV that connects to arbitrary URLs is not buildable on this platform, and no workaround changes
-that.
-
-So the set is built as a **broadcast system** that does not depend on video assets:
-
-- A channel is a **reel** — an ordered list of image assets shown at a set frame rate on a
-  `SurfaceGui`, with a synced audio track underneath. Image uploads are cheap, so a channel costs
-  almost nothing to make.
-- Channels follow a schedule on the estate clock: a morning news reel, an afternoon nature
-  programme, an evening film, a test card after close.
-- Audio-only channels with a static test card are legitimate content, not a fallback — a late-night
-  concert broadcast is atmospheric exactly as it is.
-- `Channels.lua` accepts a real `rbxassetid://` video asset in place of a reel, per channel. If the
-  owner later pays to upload footage, it drops in with no code change.
+The kitchen set is the detail worth building. The cook has it on while she works, hums along, and
+turns it off when she leaves for the night. A radio playing in an empty kitchen is one of the
+cheapest and most effective ways to make a house feel occupied.
 
 ## 6. Technical architecture
 
@@ -521,10 +504,10 @@ Outcome: ask the butler for a whisky and he brings you one.
 satisfaction routes wired into Slice 8's catalogue.
 Outcome: the day has a shape, and the household is what gives it one.
 
-**Slice 10 — broadcast**
-`Stations`, `RadioService`, `Channels`, `BroadcastService`, `TunerController`,
-and the kitchen set the cook listens to.
-Outcome: a radio on in the kitchen and something on the television at nine.
+**Slice 10 — radio**
+`Stations`, `RadioService`, `TunerController`, and the kitchen set the cook
+listens to while she works.
+Outcome: a radio on somewhere in the house at all hours.
 
 ## 8. Constraints
 
@@ -540,9 +523,6 @@ authored inside the place file.
 
 ### Platform constraints worth knowing before designing against them
 
-- **No video from a URL.** `VideoFrame` plays only `rbxassetid://` video assets
-  uploaded to Roblox. Each upload costs 2,000 Robux, is capped at 20 a day, and
-  needs a 13+ ID-verified account with rights to the footage. See section 5.11.
 - **Crowns are never purchasable with Robux and never wagered.** Roblox bans
   playable gambling, and a purchasable transferable currency invites problems
   that are not worth courting on a personal project.
