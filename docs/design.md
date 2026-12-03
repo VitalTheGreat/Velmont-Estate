@@ -101,6 +101,15 @@ get wrong once content exists.
 | `CameraController.client.lua` | `StarterPlayerScripts/` | Over-shoulder default, FOV control, low-amplitude sway, interior collision handling |
 | `FootstepController.client.lua` | `StarterPlayerScripts/` | Material-aware footsteps — marble, gravel, hardwood, carpet, grass |
 
+**As built (Slice 6: foot IK)**
+
+- `FootIKController` (client) works on the six R15 characters nearest the camera: this player,
+  other players and the staff. Three rays each (the body's ground and each foot's) lower the hips
+  to the lower foot's ground and set each foot on its own with an `IKControl`. It fades out by
+  walking pace, so walks and runs play as animated, and it is purely local.
+- It handles both rig joints: `Motor6D` hips (offset `C0`) and the newer `AnimationConstraint`
+  hips (offset the root attachment). The owner's avatar uses the latter.
+
 **Head tracking replication**
 
 Head movement is the stated priority, so the budget is worth stating plainly.
@@ -164,6 +173,10 @@ than code.
 - `WeatherController` (client) draws the rain as particles over the camera, eased across the same
   transition and stopped under any roof. The streak texture is a built-in placeholder,
   TODO(assets). Rain on glass and the audio column wait for licensed sounds.
+- Ambience is `AmbienceController` on the client, not a server service: what a player hears is
+  theirs alone. One bed plays at a time, crossfaded. The order of choice is a zone's own bed,
+  then the weather's, then day or night, indoors (a roof overhead) or out. All eight beds in
+  `Config.Ambience` are silent until licensed `SoundId`s are chosen (TODO(audio)).
 
 ### 5.4 Staff
 
@@ -542,7 +555,7 @@ and a single service claims each tag:
 | `EstateDoor` | `DoorService` |
 | `EstateLight` | `LightingService` |
 | `EstateSeat` | `SeatingService` |
-| `EstateZone` | `AmbienceService` |
+| `EstateZone` | `AccessService` (zones); `AmbienceController` reads the zone a player is in |
 | `VehiclePad` | `GarageService` |
 | `TrapHouse` | `SkeetService` |
 | `ShootingStand`, `RangePost` | `SkeetService` |
@@ -584,6 +597,8 @@ each other is the defect that is hardest to find later.
 | Map marks | 4Hz, only within 18 studs of the map | Client |
 | Weather blend | 1Hz; attributes written only when they change | Server |
 | Rain roof check | 4Hz, while it rains | Client |
+| Ambience bed choice | 2Hz | Client |
+| Foot IK | Every frame, 6 nearest characters, 3 rays each | Client |
 | Pocket watch hands | Every frame, only while raised | Client |
 
 ### 6.5 Module contract

@@ -468,6 +468,48 @@ Config.Rain = {
 	RoofHeight = 60, -- anything solid this far above the camera counts as a roof
 }
 
+-- Sound beds (AmbienceController). One bed plays at a time, crossfaded: a zone's own bed first
+-- (Zones, by EstateData zone id), then the weather's (WeatherBeds), then the time of day. Every
+-- SoundId is TODO(audio): licensed library sounds or the owner's own uploads; empty is silent.
+Config.Ambience = {
+	CheckSeconds = 0.5,
+	CrossfadeSeconds = 4,
+	MasterVolume = 1,
+	RoofHeight = 60, -- anything solid this far over the camera means indoors
+	NightFrom = 20.5,
+	NightTo = 5.5,
+	Beds = {
+		OutdoorsDay = { SoundId = "", Volume = 0.4 }, -- birds, distant surf
+		OutdoorsNight = { SoundId = "", Volume = 0.35 }, -- insects, owls
+		OutdoorsWind = { SoundId = "", Volume = 0.4 }, -- overcast
+		OutdoorsRain = { SoundId = "", Volume = 0.5 },
+		OutdoorsFog = { SoundId = "", Volume = 0.25 }, -- muffled, sparse
+		IndoorsDay = { SoundId = "", Volume = 0.15 }, -- room tone, a clock somewhere
+		IndoorsNight = { SoundId = "", Volume = 0.12 },
+		IndoorsRain = { SoundId = "", Volume = 0.35 }, -- rain on glass
+	},
+	WeatherBeds = {
+		Overcast = { Outdoors = "OutdoorsWind" },
+		Rain = { Outdoors = "OutdoorsRain", Indoors = "IndoorsRain" },
+		Fog = { Outdoors = "OutdoorsFog" },
+	},
+	Zones = {}, -- e.g. Stables = { Outdoors = "StableYard" } once that bed exists
+}
+
+-- Foot IK (FootIKController): feet set on stairs and slopes for characters near the camera.
+Config.FootIK = {
+	Range = 60, -- studs from the camera
+	MaxCharacters = 6, -- nearest first; three rays each per frame
+	ChooseSeconds = 0.5, -- how often the nearest are re-chosen
+	FadeSpeed = 6, -- studs/s at which IK has faded out entirely; walking plays as animated
+	BlendRate = 8, -- how quickly weight and hip height follow (per second)
+	MaxDrop = 2, -- studs the hips may lower for a foot on a lower step
+	ReachUp = 2.5, -- the rays start this far above the flat-ground floor (a higher step)
+	ReachDown = 3, -- and reach this far below it (a lower step)
+	MaxRest = 1, -- the most a resting foot's centre may sit above its ground
+	SmoothTime = 0.05,
+}
+
 -- Waypoint graph (PathingService and NavGraph).
 Config.Pathing = {
 	LinkRadius = 60, -- waypoints within this distance and in clear sight of each other are linked
