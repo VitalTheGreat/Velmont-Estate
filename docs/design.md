@@ -263,6 +263,36 @@ are consistent for everyone watching.
 **Round format**: 25 clays over five stands, singles and doubles, scored on the
 post at the range and recorded to the owner's record via `SaveService`.
 
+**As built (Slice 4).**
+
+- Modules: `SkeetService`, `DiscService`, `ShotgunService` (server); `ShotgunController`,
+  `ClayController` (client); shared `ClayFlight`, `RangeState`, `CameraEffects`.
+- Map pieces: `TrapHouse` parts with `House` = `High` or `Low` (the front face is the window;
+  optional `LaunchSpeed` / `LaunchElevation` attributes override `Config.Clay.Houses`),
+  `ShootingStand` parts with `Stand` = 1..5, and one `RangePost` (its front face carries the
+  scorecard; its prompt begins or stops a round). Optionally a Tool tagged `ShotgunTemplate` in
+  `ServerStorage` (an Attachment with a `Muzzle` attribute marks the barrels); without one,
+  rounds are shot without a gun model.
+- **Clays are not physics parts.** The design said "server-owned parts"; as built, a clay is an
+  anchored server part carrying its launch (origin, velocity, server time). Its flight is a closed
+  form (gravity and linear drag, `ClayFlight`) that every client flies locally against
+  `GetServerTimeNow`, and that the server sweeps at 20Hz for landings and resolves shots against.
+  Everyone sees the same curve, and nothing streams position.
+- Hit resolution: the server rewinds by half the shooter's ping (capped), follows the shot out
+  at `ShotSpeed` to where each airborne clay would meet it, and breaks a clay inside the pattern:
+  certain within `InnerConeDegrees`, falling to nothing at `OuterConeDegrees`, less the clay's
+  apparent size, with a clear line from the head. Leading the bird is real.
+- Controls while on the range: F / X call "Pull!", left mouse / R2 fires, right mouse / L2 aims
+  (narrower field of view), R / Y breaks to reload two shells. A small bead at the centre of view
+  is the only mark on screen; the lead indicator stays off (`Config.Shotgun.LeadIndicator`).
+- Round flow follows `Config.Range.Sequence`. Walking more than `AbandonDistance` from the stand
+  for `AbandonSeconds`, dying or leaving ends the round unrecorded. A finished round is
+  published as `RangeRoundFinished(player, hits, card)`; nothing stores it yet (`SaveService`
+  writes wait for the owner's approval).
+- **Laying out the range:** keep every stand at least ~20 studs from the clays' flight lines. A
+  clay passing 10 studs from the gun sweeps ~7° in one frame, wider than the whole pattern, and
+  becomes a matter of network luck rather than skill (seen in testing).
+
 ### 5.7 Interface
 
 | Script | Path | Responsibility |
@@ -455,6 +485,9 @@ and a single service claims each tag:
 | `EstateZone` | `AmbienceService` |
 | `VehiclePad` | `GarageService` |
 | `TrapHouse` | `SkeetService` |
+| `ShootingStand`, `RangePost` | `SkeetService` |
+| `ShotgunTemplate` | `ShotgunService` |
+| `EstateClay` (made at runtime) | `ClayController` |
 | `NPCWaypoint` | `PathingService` |
 
 An estate with 40 doors and 200 lights cannot afford a script per instance, and
@@ -483,6 +516,9 @@ each other is the defect that is hardest to find later.
 | Weather transition | Tween over 30–90s | Server |
 | Foot IK | Every frame, local character only | Client |
 | Chassis | Every frame, driver only | Client |
+| Clay landing sweep | 20Hz, only while clays fly | Server |
+| Clay flight | Every frame, only while clays exist | Client |
+| Range abandon check | 1Hz | Server |
 
 ### 6.5 Module contract
 

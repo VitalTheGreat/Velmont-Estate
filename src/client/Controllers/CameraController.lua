@@ -6,6 +6,8 @@
 -- The offset is shortened when a wall is nearer than the shoulder, and tightens indoors (a roof
 -- overhead). Sway is removed before the default camera updates each frame so it never accumulates.
 -- At the wheel of a car the shoulder offset is dropped and the camera may pull back further.
+-- Other controllers ask for an aiming field of view or a recoil kick through CameraEffects; this
+-- is the only controller that writes to the camera.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -14,6 +16,7 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Attributes = require(Shared:WaitForChild("Attributes"))
+local CameraEffects = require(Shared:WaitForChild("CameraEffects"))
 local Config = require(Shared:WaitForChild("Config"))
 
 local CameraController = {}
@@ -43,6 +46,9 @@ local function flatRight(camera)
 end
 
 local function targetFov()
+	if CameraEffects.aimFov then
+		return CameraEffects.aimFov
+	end
 	local value = localPlayer:GetAttribute(Attributes.FieldOfView)
 	if type(value) ~= "number" or value ~= value then
 		return settings.DefaultFov
@@ -56,7 +62,8 @@ local function update(dt)
 		return
 	end
 	local alpha = 1 - math.exp(-settings.Response * dt)
-	camera.FieldOfView = camera.FieldOfView + (targetFov() - camera.FieldOfView) * alpha
+	local fovAlpha = CameraEffects.aimFov and 1 - math.exp(-settings.AimResponse * dt) or alpha
+	camera.FieldOfView = camera.FieldOfView + (targetFov() - camera.FieldOfView) * fovAlpha
 
 	local character = localPlayer.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
@@ -113,7 +120,7 @@ local function unsway()
 	lastSway = IDENTITY
 end
 
-local function sway()
+local function sway(dt)
 	local camera = Workspace.CurrentCamera
 	if not camera or camera.CameraType ~= Enum.CameraType.Custom then
 		return
@@ -127,9 +134,10 @@ local function sway()
 		amplitude = settings.SwayIdle + (settings.SwayWalk - settings.SwayIdle) * walk
 	end
 	local t = os.clock() * settings.SwayRate
+	local recoilPitch, recoilYaw = CameraEffects.recoil(dt, settings.RecoilRecovery)
 	lastSway = CFrame.Angles(
-		math.noise(t, swaySeed, 0) * amplitude,
-		math.noise(swaySeed, t, 0) * amplitude,
+		math.noise(t, swaySeed, 0) * amplitude + recoilPitch,
+		math.noise(swaySeed, t, 0) * amplitude + recoilYaw,
 		math.noise(0, swaySeed, t) * amplitude * settings.SwayRollShare
 	)
 	camera.CFrame = camera.CFrame * lastSway

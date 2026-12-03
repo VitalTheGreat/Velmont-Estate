@@ -320,6 +320,8 @@ Config.Camera = {
 	SwayRollShare = 0.5,
 	WalkSpeedReference = 16,
 	Response = 6, -- easing rate for offset, zoom and FOV, 1/s
+	AimResponse = 14, -- faster easing into and out of an aiming field of view (CameraEffects.aimFov)
+	RecoilRecovery = 9, -- 1/s; how quickly a recoil kick (CameraEffects.kick) eases back out
 	ZoomEpsilon = 0.01,
 }
 
@@ -476,6 +478,92 @@ Config.Chassis = {
 	SteerSpeedFalloff = 0.6, -- share of steering lock lost at top speed
 	MotorSign = -1, -- wheel spin direction for forward travel, given how VehicleService builds axles
 	SteerSign = 1,
+}
+
+-- The clay range (SkeetService). A round is 25 clays over five stands: Sequence lists, per stand,
+-- each presentation in order as the trap houses it throws from -- one house is a single, two are a
+-- double. Adding a stand is a row here plus a ShootingStand part.
+Config.Range = {
+	RequiredRank = "Guest",
+	Sequence = {
+		{ { "High" }, { "Low" }, { "High", "Low" }, { "High" } },
+		{ { "High" }, { "Low" }, { "High", "Low" }, { "Low" } },
+		{ { "High" }, { "Low" }, { "High", "Low" }, { "High" } },
+		{ { "High" }, { "Low" }, { "High", "Low" }, { "Low" } },
+		{ { "High" }, { "Low" }, { "High", "Low" }, { "High" } },
+	},
+	StandRadius = 6, -- studs (flat) from a stand's centre within which its shooter may call and fire
+	StandHeight = 8, -- studs above or below the stand still counted as on it
+	PullDelayMin = 0.15, -- seconds between the call and the release, chosen at random
+	PullDelayMax = 0.8,
+	PresentationTimeoutSeconds = 10, -- a presentation whose clays never resolve is void and thrown again
+	AbandonDistance = 120, -- studs from the stand; further than this for AbandonSeconds ends the round
+	AbandonSeconds = 20,
+	PromptDistance = 10,
+	PromptHoldSeconds = 0.4,
+	BeginText = "Shoot a round",
+	StopText = "Stop the round",
+	PostObjectText = "Clay range",
+	BoardPixelsPerStud = 60,
+	Sounds = { Launch = "" }, -- trap throwing; licensed audio only (design.md 8)
+}
+
+-- Clay flight (DiscService, ClayController, ShotgunService share ClayFlight). The clay's own
+-- gravity and a linear drag replace Workspace gravity so a throw carries like a real one at
+-- estate scale; per-house speed and elevation are in Houses (overridable on the TrapHouse part).
+Config.Clay = {
+	Gravity = 20, -- studs/s^2
+	Drag = 0.2, -- 1/s; speed lost in proportion to speed
+	Houses = {
+		High = { Speed = 85, Elevation = 10 },
+		Low = { Speed = 85, Elevation = 16 },
+	},
+	JitterDegrees = 1.5, -- random spread of each throw, yaw and pitch
+	Diameter = 0.9,
+	Thickness = 0.14,
+	Color = Color3.fromRGB(222, 96, 38),
+	SpinRate = 18, -- radians/s, cosmetic
+	MaxFlightSeconds = 8,
+	CheckHz = 20, -- server landing checks
+	BrokenLingerSeconds = 1, -- the server keeps a broken clay this long so clients can show the break
+	LandedLingerSeconds = 6,
+	FolderName = "EstateClays",
+	Fragments = 6,
+	FragmentSize = 0.28,
+	FragmentSpeed = 14,
+	FragmentLifeSeconds = 2.5,
+	DustCount = 24,
+}
+
+-- The shotgun (ShotgunService resolves, ShotgunController handles input and feel). A break-action
+-- over-under: two shells, reloaded by breaking it. Hits are resolved on the server against where
+-- each clay was when the shot reached it, so leading the clay matters exactly as it does outdoors.
+Config.Shotgun = {
+	Shells = 2,
+	ReloadSeconds = 1.4,
+	MinFireInterval = 0.15,
+	ShotSpeed = 1100, -- studs/s; shot reaches a clay 80 studs out in about 0.07s
+	InnerConeDegrees = 1.6, -- half-angle of the pattern's dense core: every clay inside breaks
+	OuterConeDegrees = 3.2, -- half-angle of the pattern's edge: breaking chance falls to nothing here
+	MaxRange = 150, -- studs; past this the pattern is too thin to break a clay
+	MaxOriginOffset = 30, -- studs a shot's claimed origin (the camera) may be from the shooter's head
+	PingShare = 0.5, -- of Player:GetNetworkPing() rewound when resolving a shot
+	MaxRewindSeconds = 0.35,
+	AimFov = 48,
+	RecoilPitch = math.rad(3.2),
+	RecoilYaw = math.rad(0.6),
+	LeadIndicator = false, -- a mark where the shot must go; off, as on a real range
+	Keys = {
+		Fire = { Enum.UserInputType.MouseButton1, Enum.KeyCode.ButtonR2 },
+		Aim = { Enum.UserInputType.MouseButton2, Enum.KeyCode.ButtonL2 },
+		Reload = { Enum.KeyCode.R, Enum.KeyCode.ButtonY },
+		Pull = { Enum.KeyCode.F, Enum.KeyCode.ButtonX },
+	},
+	PullCall = "Pull!",
+	BeadSize = 5, -- pixels; the bead at the centre of view while shooting
+	ShellEjectSpeed = 9,
+	Sounds = { Fire = "", Reload = "", Empty = "" }, -- licensed audio only (design.md 8)
+	HearingDistance = 400,
 }
 
 return Config

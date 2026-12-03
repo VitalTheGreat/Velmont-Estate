@@ -15,4 +15,11 @@ return {
 	VehicleTemplate = "VehicleTemplate",
 	-- Set by VehicleService on every live car; ChassisController recognises the car it sits in.
 	Vehicle = "EstateVehicle",
+	-- The clay range (SkeetService): numbered stands and the scoring post. TrapHouse is above.
+	ShootingStand = "ShootingStand",
+	RangePost = "RangePost",
+	-- A shotgun Tool kept in ServerStorage, handed to whoever is shooting a round (ShotgunService).
+	ShotgunTemplate = "ShotgunTemplate",
+	-- Set by DiscService on every clay in flight; ClayController claims it on each client.
+	Clay = "EstateClay",
 }

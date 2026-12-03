@@ -83,6 +83,15 @@ end
 -- remote has replicated is dropped, which fire-and-forget traffic tolerates by design.
 local sendRemotes = {}
 local sendPending = {}
+local function lookUpSend(name)
+	if not sendRemotes[name] and not sendPending[name] then
+		sendPending[name] = true
+		task.spawn(function()
+			sendRemotes[name] = clientRemote(name)
+		end)
+	end
+end
+
 function Net.send(name, ...)
 	assert(not IS_SERVER, "Net.send must be called from the client")
 	local remote = sendRemotes[name]
@@ -90,12 +99,14 @@ function Net.send(name, ...)
 		remote:FireServer(...)
 		return
 	end
-	if not sendPending[name] then
-		sendPending[name] = true
-		task.spawn(function()
-			sendRemotes[name] = clientRemote(name)
-		end)
-	end
+	lookUpSend(name)
+end
+
+-- Client: look up a send channel ahead of its first use. For intent that must not be lost (a
+-- shot, a call), so its first message does not arrive before the channel is known.
+function Net.prepare(name)
+	assert(not IS_SERVER, "Net.prepare must be called from the client")
+	lookUpSend(name)
 end
 
 -- Server: fire a one-way event at a specific player.

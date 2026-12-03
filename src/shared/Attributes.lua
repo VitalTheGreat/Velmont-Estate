@@ -36,6 +36,29 @@ return {
 	-- On the VehicleSeat the driver uses, when a template has more than one VehicleSeat.
 	DriverSeat = "DriverSeat",
 
+	-- Clay range. House ("High" or "Low") on a TrapHouse part, whose front face is the window the
+	-- clays leave by; LaunchSpeed (studs/s) and LaunchElevation (degrees) override Config per house.
+	-- Stand (1, 2, ...) on a ShootingStand part.
+	House = "House",
+	LaunchSpeed = "LaunchSpeed",
+	LaunchElevation = "LaunchElevation",
+	Stand = "Stand",
+	-- On a Tool's Attachment: where the shotgun's muzzle is (effects only; hits are server-side).
+	Muzzle = "Muzzle",
+
+	-- Player attributes, server-set while shooting a round.
+	RangeStand = "RangeStand", -- the stand to shoot from; absent when not shooting
+	ShellsLoaded = "ShellsLoaded", -- 0 to 2
+	Reloading = "Reloading",
+
+	-- Clay attributes, server-set; clients fly the clay from these (see ClayFlight).
+	ClayOrigin = "ClayOrigin",
+	ClayVelocity = "ClayVelocity",
+	ClayLaunchTime = "ClayLaunchTime", -- Workspace:GetServerTimeNow() at launch
+	ClayBrokenAt = "ClayBrokenAt", -- flight time at which it broke
+	ClayLandedAt = "ClayLandedAt", -- flight time at which it came down
+	ClayLandPosition = "ClayLandPosition",
+
 	-- Staff model attributes, server-set.
 	StaffId = "StaffId",
 	StaffState = "StaffState", -- animation state read by NPCAnimator: Idle, Walk, Greet, Tend...

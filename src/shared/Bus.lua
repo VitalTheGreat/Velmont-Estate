@@ -22,6 +22,20 @@ Bus.Topics = {
 	DoorCommand = "DoorCommand",
 	-- (vehicleId, cframe, player) -- put this car at this spot (player is nil for the estate itself).
 	VehicleRequested = "VehicleRequested",
+	-- (player, isShooting) -- a round at the clay range started or ended for this player.
+	RangeRoundChanged = "RangeRoundChanged",
+	-- (houseName, presentationId) -- throw one clay from this trap house.
+	ClayLaunchRequested = "ClayLaunchRequested",
+	-- (clayId, presentationId, houseName) -- a clay left its house.
+	ClayLaunched = "ClayLaunched",
+	-- (clayId, player, flightTime) -- a shot resolved against this clay at that point in its flight.
+	ClayHit = "ClayHit",
+	-- (clayId, player) -- a clay broke in the air.
+	ClayBroken = "ClayBroken",
+	-- (clayId) -- a clay came down whole.
+	ClayLost = "ClayLost",
+	-- (player, score, card) -- a full round was shot; card[stand] lists true (hit) / false per clay.
+	RangeRoundFinished = "RangeRoundFinished",
 	-- (seasonName) -- the season changed.
 	SeasonChanged = "SeasonChanged",
 	-- (hearth, isLit) -- a hearth was lit or burned out.
