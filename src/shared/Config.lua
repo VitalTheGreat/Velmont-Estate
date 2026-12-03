@@ -604,6 +604,24 @@ Config.Hearth = {
 	CrackleVolume = 0.5,
 }
 
+-- The post (PostService lays it; PostController reads it). Letters are in Letters.
+Config.Post = {
+	ArriveHour = 8, -- estate hour the morning post comes
+	MinLetters = 1,
+	MaxLetters = 2,
+	RememberLetters = 6, -- a letter does not come again while it is among the last few laid
+	CheckSeconds = 5,
+	RequiredRank = "Guest",
+	ObjectText = "The post",
+	ActionText = "Read",
+	PromptDistance = 8,
+	PaperColor = Color3.fromRGB(236, 228, 210),
+	LetterSize = Vector3.new(0.9, 0.03, 1.3),
+	FanDegrees = 14,
+	ReadWidth = 520, -- the client's page
+	ReadDistance = 10, -- walking this far from where the letters were picked up puts them down
+}
+
 -- Conversations with the staff (DialogueService, DialogueController). Lines are in Dialogue.
 Config.Dialogue = {
 	ActionText = "Speak",

@@ -34,4 +34,6 @@ return {
 	-- Chimney part with the same HearthId is where its smoke rises.
 	Hearth = "EstateHearth",
 	Chimney = "EstateChimney",
+	-- Where the post is laid each morning: a part lying on the hall table (PostService).
+	PostTable = "PostTable",
 }

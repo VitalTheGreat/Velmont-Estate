@@ -490,6 +490,11 @@ plaque for a clean 25.
   attribute, so a fire burns down with no network traffic. The crackle needs a licensed sound
   (`Config.Hearth.CrackleSoundId`). Staff do not light fires yet: the west wing is not on the
   waypoint graph.
+- **The post (as built):** at 08:00 each estate morning `PostService` lays one or two letters
+  from `src/shared/Letters.lua` on the hall table, by the front door on the east side
+  (`PostTable`, placed by `studio/SetupPost.lua`). Letters are chosen by season and weather, and
+  none repeats among the last six. "Read" opens them (`PostController`), one at a time; walking
+  away puts them down. Not yet in the study ledger.
 - Not built: leaf fall in the hedge walk (needs a licensed leaf texture), and gradual snow
   accumulation (snow arrives with the season).
 
@@ -622,6 +627,7 @@ and a single service claims each tag:
 | `NPCWaypoint` | `PathingService` |
 | `SeasonalFoliage`, `SnowSurface` | `SeasonService` |
 | `EstateHearth`, `EstateChimney` | `HearthService`; `HearthController` draws them (client) |
+| `PostTable` | `PostService` |
 
 An estate with 40 doors and 200 lights cannot afford a script per instance, and
 the place file becomes unmanageable long before it becomes slow.
