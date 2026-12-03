@@ -307,6 +307,7 @@ Config.Camera = {
 	ShoulderProbeHeight = 1.5, -- studs above the root the wall probe starts
 	OutdoorMaxZoom = 20,
 	InteriorMaxZoom = 9,
+	VehicleMaxZoom = 26, -- seated in a car: no shoulder offset, room to see the car
 	CeilingProbe = 16, -- studs above the head that count as a roof
 	InteriorProbeSeconds = 0.25,
 	FirstPersonDistance = 1, -- focus closer than this means first person
@@ -442,6 +443,39 @@ Config.StaffAnimations = {
 		Tend = { Id = "", Priority = "Action", Looped = true }, -- TODO(animations): kneeling, weeding
 		Mow = { Id = "", Priority = "Action", Looped = true }, -- TODO(animations): pushing a mower
 	},
+}
+
+-- Vehicles (VehicleService). Per-car physics lives in VehicleDefinitions.
+Config.Vehicles = {
+	FolderName = "EstateVehicles",
+	ParkTorque = 40000, -- wheel brake holding an unattended car
+	SpawnClearance = 0.5, -- studs between the pad and the lowest point of the car
+	SpringLength = 3, -- studs from a wheel's centre up to its spring's top mount
+	WheelClearanceRadii = 2.5, -- body parts within this many wheel radii of a wheel never collide with it
+	CheckSeconds = 1, -- how often live cars are checked (fallen, too fast)
+	FellBelowMargin = 50,
+	-- A driver's car faster than its TopSpeed times this, for SpeedGraceSeconds, is taken back.
+	SpeedTolerance = 1.6,
+	SpeedGraceSeconds = 2,
+}
+
+-- Garage pads (GarageService).
+Config.Garage = {
+	PromptDistance = 12,
+	PromptHoldSeconds = 0.5,
+	ActionText = "Have it brought round",
+	ParkedRadius = 6, -- studs from its pad within which a car counts as parked
+	RefreshSeconds = 1,
+}
+
+-- Driving feel (ChassisController, driver's client only).
+Config.Chassis = {
+	StopSpeed = 1.5, -- studs/s below which the car counts as stopped (gear changes, hold brake)
+	CoastTorque = 600, -- rolling resistance with no throttle
+	SteerRate = 3, -- per second, how fast the wheel follows the input
+	SteerSpeedFalloff = 0.6, -- share of steering lock lost at top speed
+	MotorSign = -1, -- wheel spin direction for forward travel, given how VehicleService builds axles
+	SteerSign = 1,
 }
 
 return Config

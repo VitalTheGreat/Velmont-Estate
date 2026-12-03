@@ -5,6 +5,7 @@
 -- camera's right each frame and converted; it stays over the camera's shoulder however it orbits.
 -- The offset is shortened when a wall is nearer than the shoulder, and tightens indoors (a roof
 -- overhead). Sway is removed before the default camera updates each frame so it never accumulates.
+-- At the wheel of a car the shoulder offset is dropped and the camera may pull back further.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -74,7 +75,12 @@ local function update(dt)
 		end
 	end
 
+	local seat = humanoid.SeatPart
+	local driving = seat ~= nil and seat:IsA("VehicleSeat")
 	local targetZoom = indoors and settings.InteriorMaxZoom or settings.OutdoorMaxZoom
+	if driving then
+		targetZoom = settings.VehicleMaxZoom
+	end
 	currentMaxZoom = currentMaxZoom + (targetZoom - currentMaxZoom) * alpha
 	local maxZoom = math.max(localPlayer.CameraMinZoomDistance, currentMaxZoom)
 	if math.abs(localPlayer.CameraMaxZoomDistance - maxZoom) > settings.ZoomEpsilon then
@@ -84,7 +90,7 @@ local function update(dt)
 	local right = flatRight(camera)
 	local wantX, wantY = 0, 0
 	local firstPerson = (camera.Focus.Position - camera.CFrame.Position).Magnitude < settings.FirstPersonDistance
-	if not firstPerson then
+	if not firstPerson and not driving then
 		local scale = indoors and settings.InteriorOffsetScale or 1
 		wantX, wantY = settings.ShoulderOffset.X * scale, settings.ShoulderOffset.Y * scale
 		local origin = root.Position + Vector3.yAxis * (settings.ShoulderProbeHeight + wantY)

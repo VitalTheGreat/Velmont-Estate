@@ -36,7 +36,7 @@ Defaults chosen so work can start. Each is reversible at stated cost.
 | Decision | Default | Rationale | Cost to change later |
 | --- | --- | --- | --- |
 | Rig | **R15** | Realism requires custom animation and foot IK; R6 cannot carry either | High — rewrites animation and IK layers |
-| Vehicles | **Constraint-based chassis** | Estate speeds are low; constraints give good feel at roughly a quarter the work of a raycast chassis | Medium — `ChassisController` rewrite, definitions survive |
+| Vehicles | **Constraint-based chassis**, except the owner's own A-Chassis cars | Estate speeds are low; constraints give good feel at roughly a quarter the work of a raycast chassis. The owner drives a downloaded A-Chassis car (the Vulcan) as is — see §5.5 | Medium — `ChassisController` rewrite, definitions survive |
 | Occupancy | **Private by default, guests invitable** | Matches the brief; keeps persistence simple while leaving the door open | Low if `AccessService` is built first, high if retrofitted |
 | Grounds scale | **~2048 × 2048 studs, streaming enabled** | Large enough for a drive and a clay range, small enough to path cheaply | Medium — streaming changes NPC lifecycle assumptions |
 | Palette | **Charcoal + champagne gold** | Carried from existing projects | Low |
@@ -220,6 +220,28 @@ and no amount of suspension tuning will fix it.
 Starting fleet: three cars — a saloon, an estate wagon, a convertible — plus a
 utility vehicle for the groundskeeper. Definitions-driven, so the fleet grows
 without code changes.
+
+**As built (Slice 3).**
+
+- Cars live as models in `ServerStorage` tagged `VehicleTemplate` with a `VehicleId` attribute;
+  each parks on a part tagged `VehiclePad` with the same `VehicleId` (and an optional `DoorId`
+  for the garage door to open). Every car is brought out onto its pad at server start; while it
+  is away and nobody is driving it, its pad offers "Have it brought round".
+- Constraint chassis: wheel parts carry a `Wheel` attribute (FL/FR/RL/RR); each hangs on a
+  CylindricalConstraint (slide = suspension, motor = drive/brake) with a spring alongside;
+  front wheels steer by turning the body-side attachment on the driver's client.
+- **Owner-approved exception — the Vulcan.** The owner's car is a downloaded A-Chassis 6C kit,
+  kept as downloaded (`Chassis = "Template"` in `VehicleDefinitions`). Its scripts drive it, take
+  network ownership for the driver with no further check, and run lights and sound plugins over
+  RemoteEvents that trust the client: an accepted break of "the server is the only authority"
+  for this car only. `VehicleService` spawns it (anchored, faced by its driver's seat, since the
+  kit builds its suspension where it finds the car), turns away drivers below `RequiredRank`,
+  and leaves the rest alone. The kit's auto-updater (`Tune.AutoUpdate`) loads a Roblox asset at
+  runtime and can replace the Drive script with what it finds — remote code — so it is switched
+  off in the template; keep it off if the kit is ever replaced. Several legacy scripts in the kit
+  (`Pickup`, the `Owner` scripts) refer to parts the model does not have and log errors.
+- With more than one `VehicleSeat` in a template, mark the driver's with a `DriverSeat` attribute.
+- Damage state is not built: a client-owned car cannot be trusted to report its own damage.
 
 ### 5.6 Clay shooting
 

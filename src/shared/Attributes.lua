@@ -28,6 +28,14 @@ return {
 	WaypointId = "WaypointId", -- optional; only needed to be named in another waypoint's Links
 	WaypointLinks = "Links", -- optional comma-separated WaypointIds to link regardless of sight
 
+	-- Vehicle attributes. VehicleId names a VehicleDefinitions entry: set it on a VehicleTemplate
+	-- model and on the VehiclePad where that car parks. Wheel marks a template's wheel parts.
+	VehicleId = "VehicleId",
+	Wheel = "Wheel", -- "FL", "FR", "RL" or "RR"
+	WheelRadius = "WheelRadius", -- optional override on a wheel part; set by VehicleService on its constraint
+	-- On the VehicleSeat the driver uses, when a template has more than one VehicleSeat.
+	DriverSeat = "DriverSeat",
+
 	-- Staff model attributes, server-set.
 	StaffId = "StaffId",
 	StaffState = "StaffState", -- animation state read by NPCAnimator: Idle, Walk, Greet, Tend...

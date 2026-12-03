@@ -20,6 +20,8 @@ Bus.Topics = {
 	StaffAssignmentChanged = "StaffAssignmentChanged",
 	-- (doorId, isOpen, staffId) -- staff asked for a door to be opened or closed.
 	DoorCommand = "DoorCommand",
+	-- (vehicleId, cframe, player) -- put this car at this spot (player is nil for the estate itself).
+	VehicleRequested = "VehicleRequested",
 	-- (seasonName) -- the season changed.
 	SeasonChanged = "SeasonChanged",
 	-- (hearth, isLit) -- a hearth was lit or burned out.
