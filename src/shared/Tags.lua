@@ -26,4 +26,8 @@ return {
 	EstateMap = "EstateMap",
 	-- The ledger on the study desk (LedgerController opens it, on each client).
 	Ledger = "EstateLedger",
+	-- Planting that changes with the season (SeasonService); its Foliage attribute names the kind.
+	SeasonalFoliage = "SeasonalFoliage",
+	-- Surfaces that take snow in winter: roofs, terraces, the drive (SeasonService).
+	SnowSurface = "SnowSurface",
 }

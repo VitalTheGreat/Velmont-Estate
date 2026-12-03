@@ -487,6 +487,8 @@ Config.Ambience = {
 		IndoorsDay = { SoundId = "", Volume = 0.15 }, -- room tone, a clock somewhere
 		IndoorsNight = { SoundId = "", Volume = 0.12 },
 		IndoorsRain = { SoundId = "", Volume = 0.35 }, -- rain on glass
+		OutdoorsSpring = { SoundId = "", Volume = 0.45 }, -- birdsong
+		OutdoorsWinter = { SoundId = "", Volume = 0.4 }, -- wind, bare branches
 	},
 	WeatherBeds = {
 		Overcast = { Outdoors = "OutdoorsWind" },
@@ -494,6 +496,11 @@ Config.Ambience = {
 		Fog = { Outdoors = "OutdoorsFog" },
 	},
 	Zones = {}, -- e.g. Stables = { Outdoors = "StableYard" } once that bed exists
+	-- [season][bed] = the bed played instead of it in that season, when it has a SoundId.
+	SeasonBeds = {
+		Spring = { OutdoorsDay = "OutdoorsSpring" },
+		Winter = { OutdoorsDay = "OutdoorsWinter", OutdoorsNight = "OutdoorsWinter" },
+	},
 }
 
 -- Foot IK (FootIKController): feet set on stairs and slopes for characters near the camera.
@@ -508,6 +515,64 @@ Config.FootIK = {
 	ReachDown = 3, -- and reach this far below it (a lower step)
 	MaxRest = 1, -- the most a resting foot's centre may sit above its ground
 	SmoothTime = 0.05,
+}
+
+-- Seasons (SeasonService). The season turns every RealDaysPerSeason real days (Clock.calendarDay),
+-- so it carries over from one visit to the next; set Fixed to a season's name to hold it there.
+--
+-- Looks[season][kind] dresses each SeasonalFoliage instance of that kind (its Foliage attribute)
+-- and, under "Snow", each SnowSurface. Each field is optional; a kind a season leaves out wears
+-- its own Studio look:
+--   Tint          { r, g, b } multiplying the part's own colour, above 1 to warm or brighten
+--                 (textured and SurfaceAppearance meshes ignore colour, so they show only
+--                 Transparency and Material changes)
+--   Color         replaces it
+--   Transparency  1 hides the part and stops it colliding
+--   Material      a Material name, e.g. "Snow"
+-- "Lawn" also tints terrain grass.
+Config.Season = {
+	Order = { "Spring", "Summer", "Autumn", "Winter" },
+	RealDaysPerSeason = 7, -- a four-week year
+	DayOffset = 0, -- shifts which season today falls in
+	Fixed = nil, -- e.g. "Winter"
+	CheckSeconds = 30,
+	PartsPerStep = 400, -- re-dressed per frame when the season turns
+	TransitionSeconds = 20, -- the lighting's change when the season turns during a visit
+	Looks = {
+		Spring = {
+			Canopy = { Tint = { 0.95, 1.08, 0.9 } },
+			Orchard = { Tint = { 1.08, 1, 1.02 } }, -- blossom
+			Shrub = { Tint = { 0.97, 1.05, 0.95 } },
+			Lawn = { Tint = { 0.95, 1.08, 0.92 } },
+		},
+		Summer = {},
+		Autumn = {
+			Canopy = { Tint = { 1.35, 0.85, 0.45 } },
+			Orchard = { Tint = { 1.3, 0.8, 0.45 } },
+			Shrub = { Tint = { 1.08, 0.95, 0.78 } },
+			Flower = { Tint = { 0.8, 0.7, 0.6 } },
+			Lawn = { Tint = { 1.1, 0.97, 0.72 } },
+		},
+		Winter = {
+			Canopy = { Tint = { 0.78, 0.76, 0.74 } },
+			Orchard = { Transparency = 1 }, -- bare
+			Shrub = { Tint = { 0.82, 0.86, 0.86 } },
+			Flower = { Transparency = 1 },
+			Lawn = { Material = "Snow", Color = Color3.fromRGB(232, 236, 240) },
+			Snow = { Material = "Snow", Color = Color3.fromRGB(236, 239, 243) },
+		},
+	},
+	-- Lighting modifiers (AtmosphereService), as for the weather: Scale multiplies a time-of-day
+	-- field (a Color3 scale multiplies a colour), Add is added after.
+	Lighting = {
+		Spring = { Scale = { ccTint = Color3.new(0.98, 1, 0.97) }, Add = { ccSaturation = 0.04 } },
+		Summer = { Scale = { brightness = 1.06 }, Add = { ccSaturation = 0.05 } },
+		Autumn = { Scale = { ccTint = Color3.new(1, 0.95, 0.86) }, Add = { ccSaturation = -0.02 } },
+		Winter = {
+			Scale = { ccTint = Color3.new(0.92, 0.96, 1), brightness = 0.92 },
+			Add = { ccSaturation = -0.12, atmHaze = 0.4 },
+		},
+	},
 }
 
 -- Conversations with the staff (DialogueService, DialogueController). Lines are in Dialogue.

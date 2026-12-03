@@ -1,8 +1,8 @@
 -- Sound beds (design.md 5.3). The design lists this as a server service, but what a player hears
 -- is theirs alone and the server has nothing to decide, so it lives on the client: every
 -- CheckSeconds it works out where the listener is (under a roof or out of doors, and the zone
--- AccessService has placed them in), the time of day from the one clock and the weather, picks
--- one bed from Config.Ambience, and crossfades to it.
+-- AccessService has placed them in), the time of day from the one clock, the weather and the
+-- season, picks one bed from Config.Ambience, and crossfades to it.
 --
 -- Beds with no SoundId stay silent: audio must be licensed, so the IDs are left for the owner to
 -- choose (TODO(audio)).
@@ -59,7 +59,15 @@ local function chooseBed()
 	if byWeather and byWeather[place] then
 		return byWeather[place]
 	end
-	return place .. (night and "Night" or "Day")
+	local bed = place .. (night and "Night" or "Day")
+	-- A season's own bed stands in only once it has a sound, so an unfilled one is not silence.
+	local season = ReplicatedStorage:GetAttribute(Attributes.Season)
+	local bySeason = season and settings.SeasonBeds[season]
+	local seasonal = bySeason and bySeason[bed]
+	if seasonal and sounds[seasonal] then
+		return seasonal
+	end
+	return bed
 end
 
 local function fade(bed, volume)

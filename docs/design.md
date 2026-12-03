@@ -467,6 +467,24 @@ visible history of who has been there.
 **Range records.** Personal bests on the scoring post at the clay range, seasonal high score, and a
 plaque for a clean 25.
 
+**As built (Slice 7: seasons)**
+
+- The season turns every `RealDaysPerSeason` (7) real days, so a year is four weeks. It counts
+  real calendar days, not estate days. Estate hours restart with every server, so a season
+  counted in estate days would reset each visit. `TimeService` therefore also publishes the UTC
+  calendar day (`EstateCalendarDay`, read through `Clock.calendarDay`). It is still the one clock.
+  `Config.Season.Fixed` holds a season in place.
+- `SeasonService` dresses each tagged part relative to how it was built in Studio: a tint, a
+  replacement colour, transparency or material, by kind. Summer restores everything exactly.
+  Most of the imported trees and bushes are textured or use SurfaceAppearance, which ignores
+  colour. In practice the season shows in the light (tint, saturation, haze), the lawns, the
+  hedges, flowers hidden in winter, and snow on the lawns and roofs.
+- `studio/SetupSeasons.lua` tagged about 20,000 parts by their imported model names: Canopy,
+  Shrub, Flower and Lawn, plus 310 roof parts as `SnowSurface`. No orchard is tagged yet: tag its
+  canopies `Foliage = Orchard` to have them bare in winter.
+- Not built: leaf fall in the hedge walk (needs a licensed leaf texture), and gradual snow
+  accumulation (snow arrives with the season).
+
 ### 5.9 Service — the household at work
 
 The staff exist to be asked for things. This is the system that makes them more than scenery, and
@@ -594,6 +612,7 @@ and a single service claims each tag:
 | `EstateLedger` | `LedgerController` (client) |
 | `EstateClay` (made at runtime) | `ClayController` |
 | `NPCWaypoint` | `PathingService` |
+| `SeasonalFoliage`, `SnowSurface` | `SeasonService` |
 
 An estate with 40 doors and 200 lights cannot afford a script per instance, and
 the place file becomes unmanageable long before it becomes slow.
@@ -630,6 +649,7 @@ each other is the defect that is hardest to find later.
 | Ambience bed choice | 2Hz | Client |
 | Foot IK | Every frame, 6 nearest characters, 3 rays each | Client |
 | Pocket watch hands | Every frame, only while raised | Client |
+| Season check | Every 30 s; a re-dress (400 parts a frame) only when the season turns | Server |
 
 ### 6.5 Module contract
 

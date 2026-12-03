@@ -49,6 +49,12 @@ function Clock.realSeconds(estateHours)
 	return estateHours / rate
 end
 
+-- Whole real days since 1970 (UTC), as TimeService last published it, or nil before it has
+-- started. For cycles longer than a visit; estate hours restart with each server.
+function Clock.calendarDay()
+	return ReplicatedStorage:GetAttribute(Attributes.CalendarDay)
+end
+
 -- True when `hour` lies in [startHour, endHour), wrapping past midnight.
 function Clock.within(hour, startHour, endHour)
 	if startHour <= endHour then

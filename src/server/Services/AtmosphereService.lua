@@ -6,10 +6,11 @@
 -- created. The Sky is never created here -- the design calls for a real skybox, so this service
 -- waits for one. Lighting.Technology cannot be set from a script; set it to Future in Studio.
 --
--- Weather multiplies and offsets the time-of-day values through Lighting attributes (written by
--- WeatherService), so time and weather never fight over the same property. Cloud cover and
--- density have no keyframes of their own: they start from Config.Atmosphere.Clouds and only the
--- weather moves them.
+-- Weather and season multiply and offset the time-of-day values through Lighting attributes
+-- (written by WeatherService and SeasonService), so time, weather and season never fight over the
+-- same property: every scale is applied, then every offset, then the limit. A Color3 scale
+-- multiplies a colour field. Cloud cover and density have no keyframes of their own: they start
+-- from Config.Atmosphere.Clouds and only the weather moves them.
 
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -47,6 +48,12 @@ local BINDINGS = {
 	{ "ccContrast", "colorCorrection", "Contrast" },
 	{ "bloom", "bloom", "Intensity" },
 	{ "sunRays", "sunRays", "Intensity" },
+}
+
+-- Lighting attribute prefixes: { scale, offset } for each source of modifiers.
+local MODIFIERS = {
+	{ Attributes.WeatherScalePrefix, Attributes.WeatherOffsetPrefix },
+	{ Attributes.SeasonScalePrefix, Attributes.SeasonOffsetPrefix },
 }
 
 -- Fields without keyframes, and the range each property accepts once weather has moved it.
@@ -157,17 +164,32 @@ local function apply(hours)
 			end
 			local value = blend(from, to, t)
 			if type(value) == "number" then
-				local scale = Lighting:GetAttribute(Attributes.WeatherScalePrefix .. field)
-				local offset = Lighting:GetAttribute(Attributes.WeatherOffsetPrefix .. field)
-				if type(scale) == "number" then
-					value = value * scale
+				for _, prefixes in ipairs(MODIFIERS) do
+					local scale = Lighting:GetAttribute(prefixes[1] .. field)
+					if type(scale) == "number" then
+						value = value * scale
+					end
 				end
-				if type(offset) == "number" then
-					value = value + offset
+				for _, prefixes in ipairs(MODIFIERS) do
+					local offset = Lighting:GetAttribute(prefixes[2] .. field)
+					if type(offset) == "number" then
+						value = value + offset
+					end
 				end
 				local limit = LIMITS[field]
 				if limit then
 					value = math.clamp(value, limit[1], limit[2])
+				end
+			elseif typeof(value) == "Color3" then
+				for _, prefixes in ipairs(MODIFIERS) do
+					local scale = Lighting:GetAttribute(prefixes[1] .. field)
+					if typeof(scale) == "Color3" then
+						value = Color3.new(
+							math.min(value.R * scale.R, 1),
+							math.min(value.G * scale.G, 1),
+							math.min(value.B * scale.B, 1)
+						)
+					end
 				end
 			end
 			instance[binding[3]] = value

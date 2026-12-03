@@ -84,4 +84,16 @@ return {
 	-- hour (Clock.totalHours) at which the move began. Clients ease their own effects over the
 	-- same span (Config.Weather.TransitionHours).
 	WeatherSince = "EstateWeatherSince",
+
+	-- ReplicatedStorage attribute, written only by TimeService: whole real (UTC) days since 1970.
+	-- The estate's hours restart with each server; the calendar does not, so the long cycles
+	-- (the season) read this through Clock.calendarDay.
+	CalendarDay = "EstateCalendarDay",
+	-- Lighting attributes written by SeasonService, applied by AtmosphereService exactly as the
+	-- weather's are. A Color3 scale multiplies a colour field (e.g. "Season_ccTint").
+	SeasonScalePrefix = "Season_",
+	SeasonOffsetPrefix = "SeasonAdd_",
+	-- On a SeasonalFoliage instance: its kind, a key of Config.Season.Looks (Canopy, Orchard,
+	-- Shrub, Flower, Lawn).
+	Foliage = "Foliage",
 }
