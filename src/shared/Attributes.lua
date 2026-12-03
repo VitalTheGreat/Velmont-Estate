@@ -102,4 +102,11 @@ return {
 	-- draw the fire's size from it, so a fire burning down costs no traffic.
 	HearthId = "HearthId",
 	HearthBurnsUntil = "BurnsUntil",
+
+	-- Gramophone attributes, server-set: the Records id on the turntable (absent when silent) and
+	-- the server time (Workspace:GetServerTimeNow) it started, so every client plays the same
+	-- moment of it. Turntable marks the record part inside the model.
+	GramophoneRecord = "Record",
+	GramophoneStartedAt = "RecordStartedAt",
+	Turntable = "Turntable",
 }

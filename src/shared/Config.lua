@@ -622,6 +622,21 @@ Config.Post = {
 	ReadDistance = 10, -- walking this far from where the letters were picked up puts them down
 }
 
+-- The gramophone (GramophoneService, GramophoneController). Records are in Records.
+Config.Gramophone = {
+	RequiredRank = "Guest",
+	ObjectText = "The gramophone",
+	ActionText = "Choose a record",
+	PromptDistance = 8,
+	ReachDistance = 12, -- choosing or lifting the needle from further than this is refused
+	Volume = 0.6,
+	RollOffMinDistance = 12,
+	RollOffMaxDistance = 70,
+	TurnsPerSecond = 1.3, -- 78 rpm
+	CheckSeconds = 1, -- the server's end-of-record check
+	BrowserWidth = 420,
+}
+
 -- Conversations with the staff (DialogueService, DialogueController). Lines are in Dialogue.
 Config.Dialogue = {
 	ActionText = "Speak",

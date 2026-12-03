@@ -36,4 +36,7 @@ return {
 	Chimney = "EstateChimney",
 	-- Where the post is laid each morning: a part lying on the hall table (PostService).
 	PostTable = "PostTable",
+	-- A gramophone model (GramophoneService). Inside it, the part with a Turntable attribute is
+	-- the record that turns while it plays.
+	Gramophone = "EstateGramophone",
 }

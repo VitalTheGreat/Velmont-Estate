@@ -495,6 +495,14 @@ plaque for a clean 25.
   (`PostTable`, placed by `studio/SetupPost.lua`). Letters are chosen by season and weather, and
   none repeats among the last six. "Read" opens them (`PostController`), one at a time; walking
   away puts them down. Not yet in the study ledger.
+- **The gramophone (as built):** a walnut cabinet gramophone built by
+  `studio/SetupGramophone.lua` against the drawing room's south wall, under a painting
+  (`EstateGramophone`). Its records are in the cupboard below: "Choose a record" opens the
+  sleeves one at a time. The server checks reach and rank before it puts one on or lifts the
+  needle. What plays is two attributes, the record and its start time, so every client hears the
+  same moment and the record turns at 78 rpm. All six records in `src/shared/Records.lua` have
+  empty `SoundId`s until you supply licensed uploads; until then the sleeves can be browsed but
+  not played.
 - Not built: leaf fall in the hedge walk (needs a licensed leaf texture), and gradual snow
   accumulation (snow arrives with the season).
 
@@ -628,6 +636,7 @@ and a single service claims each tag:
 | `SeasonalFoliage`, `SnowSurface` | `SeasonService` |
 | `EstateHearth`, `EstateChimney` | `HearthService`; `HearthController` draws them (client) |
 | `PostTable` | `PostService` |
+| `EstateGramophone` | `GramophoneService`; `GramophoneController` plays and turns it (client) |
 
 An estate with 40 doors and 200 lights cannot afford a script per instance, and
 the place file becomes unmanageable long before it becomes slow.
@@ -667,6 +676,7 @@ each other is the defect that is hardest to find later.
 | Season check | Every 30 s; a re-dress (400 parts a frame) only when the season turns | Server |
 | Hearth burn-out check | Every 2 s | Server |
 | Hearth flicker | Every frame, lit fires within 90 studs; size and smoke at 4 Hz | Client |
+| Gramophone | Record turns every frame, only while playing; end check 1 Hz | Client / Server |
 
 ### 6.5 Module contract
 
