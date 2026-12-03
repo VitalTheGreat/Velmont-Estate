@@ -296,6 +296,129 @@ visible history of who has been there.
 **Range records.** Personal bests on the scoring post at the clay range, seasonal high score, and a
 plaque for a clean 25.
 
+### 5.9 Service — the household at work
+
+The staff exist to be asked for things. This is the system that makes them more than scenery, and
+it is the centre of the estate rather than a side feature.
+
+| Script | Path | Responsibility |
+| --- | --- | --- |
+| `Catalogue.lua` | `src/shared/` | What each staff member can provide, as data: item, where it is fetched from, how long it takes, which rank may ask |
+| `RequestService.lua` | `src/server/Services/` | The request queue. Routes a request to the right staff member, reserves them, and sees it through to delivery or failure |
+| `CarryService.lua` | `src/server/Services/` | Items held in hand — welds the real instance to the carrier, handles handover between two characters |
+| `RapportService.lua` | `src/server/Services/` | Per-staff, per-player warmth. Raised by tips, courtesy and being served in return |
+| `TipService.lua` | `src/server/Services/` | Crowns from a player to a staff member or to another player |
+| `ServiceController.lua` | `src/client/Controllers/` | The asking interface — approach a staff member, see what they can offer, choose |
+
+**How a request runs.** You approach the butler and ask for a whisky. `RequestService` checks your
+rank against the catalogue entry, reserves the butler (he stops his current task and remembers
+where he was), he paths to the cellar, `CarryService` puts a real decanter in his hand, he paths
+back to wherever you now are — not where you were — hands it over, and returns to his routine. The
+whole thing is interruptible: walk off mid-errand and he finds you, or gives up gracefully after a
+while and puts it back.
+
+**Starting catalogue**
+
+| Staff | Provides |
+| --- | --- |
+| Butler | Drinks, the newspaper, your coat, draws a bath, lights a fire, announces a visitor |
+| Cook | Meals by course — breakfast, lunch, dinner, something light, a pot of tea |
+| Housekeeper | Fresh linen, turns down a room, fetches something you left elsewhere |
+| Groundskeeper | Cut flowers, firewood, a lantern, tools |
+| Stablehand | Brings a horse round, stables one |
+| Gatekeeper | Opens the gate, announces who is at it |
+
+**Serving them back.** The reciprocal direction is the part most games skip and the part that makes
+this feel like a household rather than a vending machine. Pour the butler a drink when the house is
+closed for the night. Carry tea out to the groundskeeper in the rain. Sit with the cook in the
+kitchen. Each raises rapport, and rapport shows up as warmth in dialogue, quicker service, and
+small unasked-for gestures — a fire already lit when you come down, your usual drink poured without
+being asked.
+
+**Tips.** Paid in **crowns**, the estate's household coin.
+
+- Crowns are earned in-experience only. They are **never purchasable with Robux** and **never
+  wagered** — this is a hard rule, carried for the same reason Notturno carries it.
+- Tipping a staff NPC raises rapport.
+- Players may tip other players. Guests arrive with a small allowance so the gesture is available
+  to them.
+
+**Guests and staff.** Real players can ask the staff for things too, limited by rank: Visitors get
+nothing, Guests get drinks and meals, Residents get most of the catalogue, the Owner gets all of
+it. Staff always prioritise the Owner, and queue everyone else in order of asking.
+
+**Players as staff (optional).** Guests may clock in to a staff role and take requests themselves,
+earning crowns. This turns a quiet evening into a working house when friends are on. Off by default;
+the NPCs cover every role when no player holds it, exactly as they do when nobody is online.
+
+### 5.10 Needs
+
+Sims-style needs, built so they deepen the estate rather than turn it into a chore list.
+
+| Script | Path | Responsibility |
+| --- | --- | --- |
+| `Needs.lua` | `src/shared/` | Decay rates, thresholds, what satisfies what |
+| `NeedsService.lua` | `src/server/Services/` | Authoritative per-player needs state, decay, satisfaction, persistence |
+| `NeedsController.lua` | `src/client/Controllers/` | Diegetic expression of need state |
+
+**The needs**: Hunger, Thirst, Rest, Hygiene, Warmth.
+
+**Pace.** Decay is measured against the estate clock, not real minutes, and it is generous. A full
+need should take most of an in-game day to become pressing. This is a country estate, not a
+survival game — the needs exist to give the day a shape and the staff a purpose, not to interrupt.
+
+**Satisfaction routes each need to the household**, which is the whole point of having one:
+
+| Need | Satisfied by |
+| --- | --- |
+| Hunger | A meal from the cook, or something from the kitchen yourself |
+| Thirst | A drink from the butler, the bar, or a tap |
+| Rest | The bed in your suite; dozing in a chair by a lit fire restores a little |
+| Hygiene | A bath — drawn by the butler, or run yourself |
+| Warmth | A lit hearth, a coat, being indoors in winter |
+
+**Expression is diegetic first**, per pillar 3. Tired slows your gait and desaturates the screen at
+the edges. Hungry is audible. Cold shows breath and a shiver. Unwashed draws a tactful remark from
+the housekeeper. The numeric readout lives on the pocket watch's second face and in the study
+ledger — never as a persistent HUD.
+
+**Needs are optional.** A toggle in the ledger turns them off entirely, with a second setting for
+decay rate. Some evenings the point is to walk the grounds, and a system that will not let you do
+that has failed. Default: on, slow.
+
+### 5.11 Radio and television
+
+| Script | Path | Responsibility |
+| --- | --- | --- |
+| `Stations.lua` | `src/shared/` | Radio stations as data — name, frequency, playlist of audio asset IDs |
+| `RadioService.lua` | `src/server/Services/` | Server-synced playback: everyone on a station hears the same point in the same track |
+| `Channels.lua` | `src/shared/` | Television channels as data — name, schedule, reel frames or video asset ID |
+| `BroadcastService.lua` | `src/server/Services/` | Drives the television set; schedule follows the estate clock |
+| `TunerController.lua` | `src/client/Controllers/` | Tuning both, through the physical dial on each set |
+
+**Radio.** Sets in the drawing room, the kitchen and the garage, plus the car radio — all tuned
+independently, all server-synced per station. Stations are playlists of audio assets: Roblox's
+licensed libraries, or the owner's own uploads. The kitchen set is a detail worth building: the
+cook has it on while she works, hums along, and turns it off when she leaves for the night.
+
+**Television — platform constraint.** Roblox cannot stream video from a URL. `VideoFrame` plays
+only video assets uploaded to Roblox as `rbxassetid://`, each upload costs 2,000 Robux, and uploads
+are capped at 20 a day and require a 13+ ID-verified account with rights to the footage. A
+TV that connects to arbitrary URLs is not buildable on this platform, and no workaround changes
+that.
+
+So the set is built as a **broadcast system** that does not depend on video assets:
+
+- A channel is a **reel** — an ordered list of image assets shown at a set frame rate on a
+  `SurfaceGui`, with a synced audio track underneath. Image uploads are cheap, so a channel costs
+  almost nothing to make.
+- Channels follow a schedule on the estate clock: a morning news reel, an afternoon nature
+  programme, an evening film, a test card after close.
+- Audio-only channels with a static test card are legitimate content, not a fallback — a late-night
+  concert broadcast is atmospheric exactly as it is.
+- `Channels.lua` accepts a real `rbxassetid://` video asset in place of a reel, per channel. If the
+  owner later pays to upload footage, it drops in with no code change.
+
 ## 6. Technical architecture
 
 ### 6.1 Tag-driven instances
@@ -387,15 +510,44 @@ lights-out routine in `ScheduleService`, and range records in `SkeetService`.
 Outcome: the estate changes with the season, the fires are lit, the post comes,
 the house goes to sleep at night, and the dog is asleep in front of the hearth.
 
+**Slice 8 — service**
+`Catalogue`, `RequestService`, `CarryService`, `ServiceController`, then
+`RapportService` and `TipService`. Build the butler's drink end to end before
+adding a second staff member to the catalogue.
+Outcome: ask the butler for a whisky and he brings you one.
+
+**Slice 9 — needs**
+`Needs`, `NeedsService`, `NeedsController`, the ledger toggle, and the
+satisfaction routes wired into Slice 8's catalogue.
+Outcome: the day has a shape, and the household is what gives it one.
+
+**Slice 10 — broadcast**
+`Stations`, `RadioService`, `Channels`, `BroadcastService`, `TunerController`,
+and the kitchen set the cook listens to.
+Outcome: a radio on in the kitchen and something on the television at nine.
+
 ## 8. Constraints
 
-All Lua is Lua 5.1-compatible Luau, validated by `luac5.1 -p` in the build. No
-compound assignment, no `continue`, no backtick interpolation, no type
-annotations. Full rules in `CLAUDE.md`; the build fails rather than warns.
+All Lua is Lua 5.1-compatible Luau, validated by a real Lua 5.1 parser in
+`scripts/check.py`. No compound assignment, no `continue`, no backtick
+interpolation, no type annotations. Full rules in `CLAUDE.md`; checks fail
+rather than warn.
 
-The place ships as a single generated `out/velmont-estate.rbxlx`. Geometry is
-built in Studio and committed as assets; scripts are never authored inside the
-place file.
+Rojo manages only `ReplicatedStorage.Shared`, `ServerScriptService.Server` and
+`StarterPlayer.StarterPlayerScripts.Client`. The manor and grounds live in the
+published Studio place and are never touched by a sync; scripts are never
+authored inside the place file.
+
+### Platform constraints worth knowing before designing against them
+
+- **No video from a URL.** `VideoFrame` plays only `rbxassetid://` video assets
+  uploaded to Roblox. Each upload costs 2,000 Robux, is capped at 20 a day, and
+  needs a 13+ ID-verified account with rights to the footage. See section 5.11.
+- **Crowns are never purchasable with Robux and never wagered.** Roblox bans
+  playable gambling, and a purchasable transferable currency invites problems
+  that are not worth courting on a personal project.
+- **Audio must be licensed.** Roblox's licensed publisher libraries, or the
+  owner's own uploads. This applies to radio stations and the gramophone.
 
 ## 9. Open questions
 
