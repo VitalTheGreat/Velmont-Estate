@@ -811,6 +811,16 @@ authored inside the place file.
   that are not worth courting on a personal project.
 - **Audio must be licensed.** Roblox's licensed publisher libraries, or the
   owner's own uploads. This applies to radio stations and the gramophone.
+- **The map may only use assets the experience can load.** Free models carry other creators'
+  private sounds and animations, which fail in a live game and show up as publish issues. The
+  2026-12-03 cleanup cleared every reference that failed in play: four sounds (piano music, clock
+  chime, flag in the wind, day ambience) and eight animations (the horse and armchair poses,
+  whose scripts are empty Save Instance stubs). Each cleared reference keeps its old ID in an
+  `UnlicensedSoundId` or `UnlicensedAnimationId` attribute, so it can be restored if access is
+  granted. The Vulcan template's two broken add-on scripts (`Body.Motors`, a trunk motor for a
+  trunk the model lacks, and `DriveSeat.Owner.Lockscript`, which can never find its value) are
+  disabled. A-Chassis's mass-removal density is written as 0.0001, the value Roblox clamps 0 to,
+  which silences about 70 warnings without changing the car.
 
 ## 9. Open questions
 
