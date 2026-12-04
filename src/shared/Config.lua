@@ -637,6 +637,44 @@ Config.Gramophone = {
 	BrowserWidth = 420,
 }
 
+-- The dog (design.md 5.8; CompanionService, CompanionController). Quiet by design: no markers,
+-- no stats, no menu. He follows the owner, or whoever last called him; sits when you stop, lies
+-- down when you stay, waits where a way is shut, and sleeps in front of a lit fire.
+Config.Companion = {
+	Name = "Bramble",
+	FollowRank = "Owner", -- whom he follows of his own accord
+	CallRank = "Guest", -- who may call him to heel
+	CallKey = Enum.KeyCode.G,
+	CallButton = Enum.KeyCode.ButtonL3,
+	CallCooldownSeconds = 2,
+	CallSoundId = "", -- TODO(audio): a short two-note whistle, licensed upload
+
+	StepHz = 10, -- server steps (design.md 6.4)
+	TrotSpeed = 9, -- studs a second
+	RunSpeed = 16,
+	RunBeyond = 30, -- studs behind his person before he runs
+	HeelDistance = 5, -- he stops this close...
+	FollowBeyond = 8, -- ...and sets off again past this
+	StillTolerance = 1.5, -- studs his person may shift and still count as stopped
+	SitSeconds = 3, -- his person stopped this long: he sits
+	LieSeconds = 25, -- ...this long: he lies down
+	SleepSeconds = 60, -- ...this long, with a fire lit within HearthRange: he sleeps in front of it
+	HearthRange = 60,
+	HearthSpot = 4.5, -- studs in front of the fire
+	RepathSeconds = 1.5,
+	StuckSeconds = 4, -- no way through for this long (a shut door): he sits and waits
+	TurnRate = 5, -- radians a second
+
+	-- How he is drawn (client). The mesh has no rig: he is posed whole.
+	GaitHz = 2.6, -- strides a second at a trot (faster when running)
+	GaitBob = 0.07,
+	GaitPitch = 2.5, -- degrees
+	SitPitch = 24, -- degrees nose-up, about his front feet
+	LieDepth = 0.95, -- studs he settles into the floor lying down: his legs fold out of sight
+	PoseSeconds = 0.5, -- to move between poses
+	Smoothing = 12, -- how quickly he follows the server's position
+}
+
 -- Lights out (design.md 5.8): a behaviour of ScheduleService, carried out by LightingService.
 -- Each room's lights go out at its hour, in this order, as the butler walks the house; every room
 -- is lit again at MorningHour. Rooms are the Room attribute on EstateLight parts.

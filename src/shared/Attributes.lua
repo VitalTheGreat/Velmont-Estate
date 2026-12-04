@@ -119,4 +119,10 @@ return {
 	-- EstateLight attribute, set in Studio: the room (light group) a lit part belongs to, which
 	-- Config.LightsOut closes in order.
 	LightRoom = "Room",
+
+	-- EstateCompanion attributes. Home (a CFrame) is set in Studio: where he lies when nobody is
+	-- about. State and Speed are server-set, for the client to pose him by.
+	CompanionHome = "Home",
+	CompanionState = "State",
+	CompanionSpeed = "Speed",
 }

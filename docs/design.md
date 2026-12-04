@@ -529,6 +529,26 @@ plaque for a clean 25.
   fields were added. **The season's best lasts only as long as the server**, and the plaque lists
   only shooters who are here, until the owner approves keeping estate-wide records in the
   DataStore.
+- **The dog (as built):** Bramble (`Config.Companion.Name`) is a black Labrador, the owner's
+  choice of a free Creator Store mesh (asset 140234030346127, RSG_Ukraine, no scripts) kept in
+  ServerStorage as `BlackLabrador`. `studio/SetupCompanion.lua` builds `Workspace.Bramble`
+  (`EstateCompanion`), home on the drawing room hearth rug.
+  - **Who he follows:** the owner, or whoever last called him with G (L3 on a gamepad).
+  - **Following:** he trots to within 5 studs, and runs when more than 30 studs behind.
+  - **When you stop:** he sits after 3 s and lies down after 25 s. After a minute, with a fire
+    lit within 60 studs, he goes and sleeps in front of it.
+  - **With nobody to follow:** he goes to a lit fire, or home.
+  - **Getting about:** he goes straight where the way is clear, and by Roblox pathfinding where
+    it isn't. Where there's no way through, such as a shut door, he sits and waits.
+  - **How he moves:** the server moves him at 10 Hz and sets his State and Speed. Each client
+    draws a local copy gliding after that position with a trot bob.
+  - **How he's posed:** the mesh has no rig, so he's posed whole. To sit, he pitches up about his
+    front feet. To lie or sleep, he settles into the floor so his legs fold out of sight.
+
+  Differs from §6: he doesn't route over the staff waypoint graph, because his goal is usually a
+  moving person rather than a waypoint. The map's cartoon "Sleepy Dog" is left in place for the
+  owner to remove; it doesn't match the house.
+  Untested: waiting at a shut door (the code path is there).
 - Not built: leaf fall in the hedge walk (needs a licensed leaf texture), and gradual snow
   accumulation (snow arrives with the season).
 
@@ -664,6 +684,7 @@ and a single service claims each tag:
 | `PostTable` | `PostService` |
 | `EstateGramophone` | `GramophoneService`; `GramophoneController` plays and turns it (client) |
 | `GuestBook` | `GuestBookService` |
+| `EstateCompanion` | `CompanionService`; `CompanionController` draws and poses him (client) |
 | `GalleryFrame` | `GuestBookService` names the sitter; `GuestBookController` draws the portrait (client) |
 
 An estate with 40 doors and 200 lights cannot afford a script per instance, and
@@ -705,6 +726,7 @@ each other is the defect that is hardest to find later.
 | Hearth burn-out check | Every 2 s | Server |
 | Hearth flicker | Every frame, lit fires within 90 studs; size and smoke at 4 Hz | Client |
 | Gramophone | Record turns every frame, only while playing; end check 1 Hz | Client / Server |
+| The dog | Server step 10 Hz, pathfinding at most every 1.5 s; client draws one model per frame | Server / Client |
 | Lights out | Room check rides the 1 Hz schedule tick; one lamp per 0.12 s while a room switches | Server |
 
 ### 6.5 Module contract

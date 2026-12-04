@@ -43,4 +43,6 @@ return {
 	-- (GuestBookService). A frame's Frame attribute (1, 2, ...) orders it, newest signatory first.
 	GuestBook = "GuestBook",
 	GalleryFrame = "GalleryFrame",
+	-- The dog (CompanionService; CompanionController draws him on each client).
+	Companion = "EstateCompanion",
 }
